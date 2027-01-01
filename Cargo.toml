@@ -57,7 +57,9 @@ features = [
     "Win32_UI_WindowsAndMessaging",
 ]
 
-[build-dependencies]
+# The build script runs on the machine that compiles it, and only ever compiles
+# the interface for Windows, so its crates are only wanted on a Windows host.
+[target.'cfg(windows)'.build-dependencies]
 windows = { version = "0.62.2", default-features = false, features = ["std", "Win32_Graphics_Direct3D_Fxc"] }
 
 [profile.release]
