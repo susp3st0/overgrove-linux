@@ -393,7 +393,7 @@ impl Install {
                 .stdout(out)
                 .stderr(err);
             sys::hide(&mut child); // no window of its own
-            let child = child
+            let mut child = child
                 .spawn()
                 .map_err(|e| format!("Couldn't start Java to set up {label}: {e}"))?;
             let status = loop {

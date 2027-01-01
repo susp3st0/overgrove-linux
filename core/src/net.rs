@@ -133,7 +133,8 @@ fn part_file(job: &Job, name: &str) -> Result<(PathBuf, fs::File, bool), (String
     // Only what can be checked afterwards is worth going on with.
     if job.size >= RESUME {
         let part = job.path.with_file_name(format!("{name}.part"));
-        let mut open = fs::OpenOptions::new().read(true).write(true).create(true).truncate(false);
+        let mut open = fs::OpenOptions::new();
+        open.read(true).write(true).create(true).truncate(false);
         #[cfg(windows)]
         open.share_mode(0); // nobody else opens it meanwhile
         if let Ok(f) = open.open(&part) {

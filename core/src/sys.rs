@@ -215,7 +215,7 @@ pub(crate) fn process_cpu_ms(pid: u32) -> Option<u64> {
     let stat = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
     let after = stat.rsplit_once(')')?.1;
     let field = |one: usize| -> Option<u64> { after.split_whitespace().nth(one - 1)?.parse().ok() };
-    let ticks = libc::sysconf(libc::_SC_CLK_TCK).max(1) as u64;
+    let ticks = unsafe { libc::sysconf(libc::_SC_CLK_TCK) }.max(1) as u64;
     Some((field(12)? + field(13)?) * 1000 / ticks)
 }
 
