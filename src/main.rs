@@ -31,6 +31,7 @@ mod scene;
 mod tex;
 mod trash;
 mod trophies;
+mod when;
 #[cfg(windows)]
 mod ui;
 #[cfg(windows)]

@@ -31,7 +31,7 @@ pub use kinds::{KINDS, has_demo};
 pub use launch::{horizon::{horizon_fit, horizon_versions}, horizon_apis, Launch, Phase, Player, Status, Steps, step, BACKUP_PICTURE};
 pub use loaders::{LoaderVersion, loader_versions};
 pub use meta::{VersionInfo, client_jar, versions};
-pub use net::amount;
+pub use net::{amount, sha256};
 pub use ping::{Ping, ping};
 pub use realms::{Realm, realms};
 pub use recap::{day_of, month_day, recap};

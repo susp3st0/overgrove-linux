@@ -1,6 +1,9 @@
 //! The New Year look: gold in versions 0.2.0 to 0.2.2, and the Lunar New Year's red for a week on either side of it.
 //! Everything that flies is one small cube in many colours, so it costs no pictures and hardly any memory.
+#[cfg(windows)]
 use crate::{life::share, math::*, win, world::Mesh};
+#[cfg(not(windows))]
+use crate::{life::share, math::*, when as win, world::Mesh};
 use std::{sync::OnceLock, time::{Instant, SystemTime, UNIX_EPOCH}};
 
 #[derive(Clone, Copy, PartialEq, Debug)]
