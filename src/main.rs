@@ -121,6 +121,7 @@ fn input<T>(f: impl FnOnce(&mut Input) -> T) -> T {
     INPUT.with(|i| f(&mut i.borrow_mut()))
 }
 
+#[cfg(windows)]
 extern "system" fn proc(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> LRESULT {
     let at = || [(l.0 & 0xffff) as i16 as f32, (l.0 >> 16 & 0xffff) as i16 as f32];
     if m == WM_MOUSEMOVE || m == WM_NCMOUSEMOVE {
