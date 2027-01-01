@@ -22,9 +22,9 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           if (-not (Select-String -Path Cargo.toml -SimpleMatch "version = `"$($env:TAG.Substring(1))`"")) { throw "Set the version in Cargo.toml to match $env:TAG first." }
-      - run: cargo test --locked
-      - run: cargo test --locked --manifest-path core/Cargo.toml
-      - run: cargo build --release --locked
+      - run: cargo test --locked --target x86_64-pc-windows-msvc
+      - run: cargo test --locked --manifest-path core/Cargo.toml --target x86_64-pc-windows-msvc
+      - run: cargo build --release --locked --target x86_64-pc-windows-msvc
         env:
           OVERGROVE_MICROSOFT_APP: ${{ secrets.OVERGROVE_MICROSOFT_APP }}
           OVERGROVE_DISCORD_APP: ${{ secrets.OVERGROVE_DISCORD_APP }}
