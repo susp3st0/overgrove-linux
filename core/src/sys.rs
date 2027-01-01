@@ -173,7 +173,7 @@ pub(crate) fn process_memory_bytes(pid: u32) -> Option<u64> {
     // "VmRSS:  123456 kB": what the kernel holds for it right now.
     let status = std::fs::read_to_string(format!("/proc/{pid}/status")).ok()?;
     let kb: usize = status.lines().find_map(|l| l.strip_prefix("VmRSS:"))?.trim().split_whitespace().next()?.parse().ok()?;
-    Some(u64::from(kb) * 1024)
+    Some((kb as u64) * 1024)
 }
 
 /// Milliseconds of processor time a process has used.
@@ -215,7 +215,7 @@ pub(crate) fn process_cpu_ms(pid: u32) -> Option<u64> {
     let stat = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
     let after = stat.rsplit_once(')')?.1;
     let field = |one: usize| -> Option<u64> { after.split_whitespace().nth(one - 1)?.parse().ok() };
-    let ticks = libc::sysconf(libc::_SC_CLK_TCK).max(1) as u64;
+    let ticks = unsafe { libc::sysconf(libc::_SC_CLK_TCK) }.max(1) as u64;
     Some((field(12)? + field(13)?) * 1000 / ticks)
 }
 
@@ -223,8 +223,8 @@ pub(crate) fn process_cpu_ms(pid: u32) -> Option<u64> {
 #[cfg(windows)]
 pub(crate) fn game_window_visible(pid: u32) -> bool {
     use windows::Win32::{
-        Foundation::{LPARAM, RECT},
-        UI::WindowsAndMessaging::{EnumWindows, GetWindowRect, GetWindowThreadProcessId, IsWindowVisible, HWND},
+        Foundation::{HWND, LPARAM, RECT},
+        UI::WindowsAndMessaging::{EnumWindows, GetWindowRect, GetWindowThreadProcessId, IsWindowVisible},
     };
     use windows::core::BOOL;
     struct Search {
@@ -352,7 +352,7 @@ pub(crate) fn trash(path: &Path, spare: &Path) -> Result<(), String> {
 /// Opens something in whatever the desktop opens it with.
 #[cfg(windows)]
 pub(crate) fn open_with(what: &str) -> bool {
-    use windows::{Win32::UI::Shell::{ShellExecuteW, SW_SHOWNORMAL}, core::{HSTRING, w}};
+    use windows::{Win32::UI::{Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOWNORMAL}, core::{HSTRING, w}};
     unsafe { ShellExecuteW(None, w!("open"), &HSTRING::from(what), None, None, SW_SHOWNORMAL) }.0 as usize > 32
 }
 #[cfg(not(windows))]
@@ -393,7 +393,10 @@ pub(crate) fn srv(host: &str) -> Option<(String, u16)> {
         // A small DNS question of our own: the standard library knows names and addresses, not SRV.
         let resolver = std::fs::read_to_string("/etc/resolv.conf").ok()?.lines().find_map(|line| {
             let mut words = line.split_whitespace();
-            (words.next()? == "nameserver").then(|| words.next()?.to_string())
+            match words.next() {
+                Some("nameserver") => words.next().map(String::from),
+                _ => None,
+            }
         })?;
         let socket = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;
         socket.set_read_timeout(Some(std::time::Duration::from_secs(2))).ok()?;

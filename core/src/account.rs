@@ -89,22 +89,6 @@ fn now() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs())
 }
 
-/// Windows encrypts or decrypts `data` for the current user only.
-fn dpapi(data: &[u8], protect: bool) -> Option<Vec<u8>> {
-    let input = CRYPT_INTEGER_BLOB { cbData: u32::try_from(data.len()).ok()?, pbData: data.as_ptr().cast_mut() };
-    let mut out = CRYPT_INTEGER_BLOB::default();
-    unsafe {
-        if protect {
-            CryptProtectData(&input, None, None, None, None, CRYPTPROTECT_UI_FORBIDDEN, &mut out).ok()?;
-        } else {
-            CryptUnprotectData(&input, None, None, None, None, CRYPTPROTECT_UI_FORBIDDEN, &mut out).ok()?;
-        }
-        let bytes = std::slice::from_raw_parts(out.pbData, out.cbData as usize).to_vec();
-        LocalFree(Some(HLOCAL(out.pbData.cast())));
-        Some(bytes)
-    }
-}
-
 fn record_path(root: &Path, id: &str) -> Option<PathBuf> {
     let plain = !id.is_empty() && id.bytes().all(|b| b.is_ascii_hexdigit());
     plain.then(|| root.join("accounts").join(format!("{id}.dat")))
@@ -541,7 +525,14 @@ mod tests {
         let record = Record { id: id.into(), name: "Owner".into(), client_id: "c".into(), refresh: "REFRESHSECRET".into(), token: "TOKENSECRET".into(), expires: u64::MAX };
         write_record(&root, &record).unwrap();
         let file = fs::read(record_path(&root, id).unwrap()).unwrap();
+        #[cfg(windows)]
         assert!(!file.windows(6).any(|w| w == b"SECRET"), "tokens are encrypted on disk");
+        #[cfg(not(windows))]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            // No encryption, so the file itself must keep the secret from every other user.
+            assert!(record_path(&root, id).unwrap().metadata().unwrap().permissions().mode() & 0o077 == 0, "tokens are private on disk");
+        }
         assert!(a.owns_game() && !a.full());
         a.select(id).unwrap();
         assert!(a.full());

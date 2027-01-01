@@ -217,7 +217,7 @@ fn extract_jdk(archive: &Path, dest: &Path, major: u32, progress: &dyn Fn(&str, 
 #[cfg(not(windows))]
 fn extract_jdk(archive: &Path, dest: &Path, major: u32, progress: &dyn Fn(&str, f32) -> bool) -> Result<PathBuf, String> {
     use flate2::read::GzDecoder;
-    use std::io::{Read, Write};
+    use std::io::{Read, Seek, Write};
     use std::os::unix::fs::OpenOptionsExt;
 
     // Reads a piece of the archive through, whatever it is meant for.
@@ -323,7 +323,7 @@ fn extract_jdk(archive: &Path, dest: &Path, major: u32, progress: &dyn Fn(&str, 
                     if let Some(parent) = to.parent() {
                         fs::create_dir_all(parent).map_err(|e| format!("Failed creating {}: {e}", parent.display()))?;
                     }
-                    let target = String::from_utf8_lossy(&header[157..257]).split('\0').next().unwrap_or_default();
+                    let target = String::from_utf8_lossy(&header[157..257]).split('\0').next().unwrap_or_default().to_string();
                     let _ = fs::remove_file(&to);
                     std::os::unix::fs::symlink(&target, &to).map_err(|e| format!("Failed creating {}: {e}", to.display()))?;
                 }

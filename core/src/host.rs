@@ -219,9 +219,10 @@ fn forge(root: &Path, i: &Instance, dir: &Path, java: &Path, tick: &(dyn Fn(&str
             let log = dir.join("installer.log");
             let out = fs::File::create(&log).map_err(|e| disk(&log, e))?;
             let err = out.try_clone().map_err(|e| disk(&log, e))?;
-            let mut child = Command::new(java).arg("-jar").arg(&install.installer).args(["--installServer", "."]).current_dir(dir).stdin(Stdio::null()).stdout(out).stderr(err);
+            let mut child = Command::new(java);
+            child.arg("-jar").arg(&install.installer).args(["--installServer", "."]).current_dir(dir).stdin(Stdio::null()).stdout(out).stderr(err);
             sys::hide(&mut child);
-            let child = child.spawn().map_err(|e| format!("The {label} installer could not be started: {e}"))?;
+            let mut child = child.spawn().map_err(|e| format!("The {label} installer could not be started: {e}"))?;
             let job = JobHandle::holding(&child);
             let status = loop {
                 if let Some(s) = child.try_wait().map_err(|e| format!("The {label} installer could not be watched: {e}"))? {

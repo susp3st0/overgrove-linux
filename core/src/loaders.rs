@@ -382,7 +382,8 @@ impl Install {
             let log = work.join("processor.log");
             let out = fs::File::create(&log).map_err(|e| format!("Couldn't write {}: {e}", log.display()))?;
             let err = out.try_clone().map_err(|e| e.to_string())?;
-            let mut child = Command::new(java)
+            let mut child = Command::new(java);
+            child
                 .arg("-Djava.awt.headless=true")
                 .arg("-cp")
                 .arg(classpath.join(sys::CLASS_SEP))
@@ -393,7 +394,7 @@ impl Install {
                 .stdout(out)
                 .stderr(err);
             sys::hide(&mut child); // no window of its own
-            let child = child
+            let mut child = child
                 .spawn()
                 .map_err(|e| format!("Couldn't start Java to set up {label}: {e}"))?;
             let status = loop {

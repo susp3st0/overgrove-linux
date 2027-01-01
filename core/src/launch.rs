@@ -564,7 +564,8 @@ pub fn horizon_apis(root: &Path, i: Option<&Instance>) -> [Vec<String>; 2] {
     let client = i.and_then(|i| cached_horizon(&root.join("horizon"), i)).filter(|e| !horizon::is_old(e)).map(|e| e.with_file_name("horizon-client.exe")).filter(|e| e.is_file());
     let said = client
         .and_then(|e| {
-            let mut probe = Command::new(e).arg("--launch-api").stdin(Stdio::null());
+            let mut probe = Command::new(e);
+            probe.arg("--launch-api").stdin(Stdio::null());
             sys::hide(&mut probe);
             probe.output().ok()
         })
@@ -604,15 +605,15 @@ fn horizon_session(who: &Player) -> Option<String> {
 
 fn prepare_horizon(s: &Shared, root: &Path, instance: &Instance, who: &Player, join: Option<&str>) -> Result<Ready, String> {
     check_id(&instance.id)?;
-    #[cfg(not(windows))]
-    {
-        // Horizon's builds only exist as Windows programs, so none of this can run here.
-        let _ = (&s, &root, &instance, &who, &join);
-        return Err("Horizon is Windows-only: its builds are Windows programs.".into());
-    }
     // Horizon has no demo: without a session it plays the whole game. So only an owner's own account starts it.
     if !matches!(who, Player::Account { .. }) {
         return Err("Horizon needs a Microsoft account that owns Minecraft, and has no demo. Sign in and choose that account to play it.".into());
+    }
+    #[cfg(not(windows))]
+    {
+        // Horizon's builds only exist as Windows programs, so none of this can run here.
+        let _ = (&s, &root, &instance, &join);
+        return Err("Horizon is Windows-only: its builds are Windows programs.".into());
     }
     s.note("Checking Horizon client")?;
     let horizon_base = root.join("horizon");
@@ -733,7 +734,8 @@ fn prepare_horizon(s: &Shared, root: &Path, instance: &Instance, who: &Player, j
             let made = horizon::prepare_old(s, root, horizon_dir, &prepare_exe)?;
             args.extend(["--resources".into(), made.to_string_lossy().into_owned()]);
         } else if prepare_exe.is_file() {
-            let mut probe = Command::new(&prepare_exe).arg("--launch-api");
+            let mut probe = Command::new(&prepare_exe);
+            probe.arg("--launch-api");
             sys::hide(&mut probe);
             let api_out = probe
                 .output()
@@ -747,7 +749,8 @@ fn prepare_horizon(s: &Shared, root: &Path, instance: &Instance, who: &Player, j
                 .unwrap_or(instance.version.as_str())
                 .to_string();
             let resources_dir = horizon_base.join("resources").join(&pinned_mc);
-            let mut check = Command::new(&prepare_exe)
+            let mut check = Command::new(&prepare_exe);
+            check
                 .args(["--check", "--root"])
                 .arg(horizon_dir)
                 .arg("--output")
@@ -1205,7 +1208,8 @@ fn play(s: &Shared, ready: Ready, who: &Player) -> Result<(), String> {
         fs::write(f, text).map_err(|e| format!("Couldn't hand Horizon the sign-in: {e}"))?;
     }
     let mut session = Some(session);
-    let mut command = Command::new(&ready.java)
+    let mut command = Command::new(&ready.java);
+    command
         .args(&ready.args)
         .envs(ready.env)
         .current_dir(&ready.game_dir)
@@ -1333,12 +1337,21 @@ mod tests {
         let mine = base.with_file_name("instances").join("h");
         fs::create_dir_all(&mine).unwrap();
         fs::write(mine.join("instance.json"), r#"{"id":"h","name":"h","version":"26.3","loader":"Horizon","loader_version":"v0.2.97"}"#).unwrap();
-        // 01 is still open in another window.
+        // 01 is still open in another window, which stops a rename on Windows only.
+        #[cfg(windows)]
         let open = fs::File::open(base.join("2026-01/x/horizon-client.exe")).unwrap();
         tidy_horizon(&base, &base.join("2026-04/x/horizon-client.exe"));
         let left = || { let mut l: Vec<_> = fs::read_dir(&base).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect(); l.sort(); l };
-        assert_eq!(left(), ["2026-01", "2026-03", "2026-04", "2026-05.part", "resources", "v0.2.97"]);
+        let want = {
+            let mut want = vec!["2026-03", "2026-04", "2026-05.part", "resources", "v0.2.97"];
+            #[cfg(windows)]
+            want.insert(0, "2026-01");
+            want
+        };
+        assert_eq!(left(), want);
+        #[cfg(windows)]
         assert!(base.join("2026-01/x/horizon-client.exe").exists());
+        #[cfg(windows)]
         drop(open);
         fs::remove_dir_all(base.parent().unwrap()).unwrap();
     }

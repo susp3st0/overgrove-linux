@@ -8,14 +8,12 @@ use windows::{Win32::Graphics::Direct3D::Fxc::*, core::PCSTR};
 fn main() {
     // The shaders and resources are Windows'. The interface itself is, for now: where
     // Windows doesn't run the program, none of this is wanted and none of it compiles.
-    if env::var("CARGO_CFG_WINDOWS").as_deref() != Ok("1") {
-        return;
-    }
+    // The build script runs on the machine that compiles it, so the Windows work sits
+    // behind cfg(windows) below: compiling it somewhere else would never find these
+    // crates, and no early return is needed to keep it off other systems.
     println!("cargo:rerun-if-changed=src/shaders/scene.hlsl");
     println!("cargo:rerun-if-changed=assets/overgrove.ico");
     println!("cargo:rerun-if-changed=build.rs");
-    // The build script runs on the machine that compiles it, so the Windows work sits
-    // behind cfg(windows): compiling it somewhere else would never find these crates.
     #[cfg(windows)]
     build(&env::var("OUT_DIR").unwrap());
 }
@@ -40,6 +38,7 @@ fn build(out: &str) {
     let res = Path::new(&out).join("overgrove.res");
     fs::write(&res, resources(&fs::read("assets/overgrove.ico").unwrap())).unwrap();
     println!("cargo:rustc-link-arg-bins={}", res.display());
+    println!("cargo:warning=shaders and resources written to {out}");
     // The libraries named in the exe come from System32 only.
     println!("cargo:rustc-link-arg-bins=/DEPENDENTLOADFLAG:0x800");
 }
