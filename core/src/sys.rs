@@ -318,7 +318,7 @@ pub(crate) fn profile_roots() -> (PathBuf, PathBuf) {
 /// Moves a folder out of sight: to the recycle bin on Windows, to the trash if the desktop
 /// knows one, otherwise to a folder beside Overgrove's own files. Nothing is ever deleted
 /// for good here.
-pub(crate) fn trash(path: &Path, spare: &Path) -> Result<(), String> {
+pub fn trash(path: &Path, spare: &Path) -> Result<(), String> {
     #[cfg(windows)]
     {
         let _ = spare;

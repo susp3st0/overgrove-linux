@@ -377,9 +377,9 @@ impl Place {
     pub fn root(&self) -> &Path {
         self.list.ancestors().nth(3).unwrap_or(&self.list)
     }
-    /// To the recycle bin.
+    /// Out of sight, recoverable: the recycle bin, the desktop's trash, or set aside beside the instance.
     pub fn remove(&self, i: &Item) -> Result<(), String> {
-        crate::win::recycle(&self.path(i)).map_err(|_| format!("Couldn't remove {}. Close the game first.", i.title))?;
+        crate::trash::recycle(&self.path(i), &self.root().join("trash")).map_err(|_| format!("Couldn't remove {}. Close the game first.", i.title))?;
         self.change(|l| l.retain(|k| k.file != i.file))
     }
     /// Names the files Overgrove didn't put there, and looks for newer versions of all of them.
@@ -534,7 +534,7 @@ impl Place {
             let was_off = !lay.is_empty() && lay.iter().all(|p| p.extension().is_some_and(|e| e == &OFF[1..]));
             net::download(&f.url, &to, &f.hashes.sha1, &|n| tick(&format!("Getting {}{}", p.title, overgrove_core::amount(n, f.size)), n as f32 / f.size.max(1) as f32))?;
             for o in lay.iter().filter(|o| **o != to) {
-                let _ = crate::win::recycle(o);
+                let _ = crate::trash::recycle(o, &self.root().join("trash"));
             }
             if was_off {
                 let mut off = to.clone().into_os_string();

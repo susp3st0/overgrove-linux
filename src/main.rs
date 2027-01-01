@@ -1,54 +1,43 @@
 //! Overgrove: a light Minecraft launcher.
 #![cfg_attr(windows, windows_subsystem = "windows")]
+// The interface's Windows-only parts stay behind cfg(windows) until their Linux halves arrive.
 #[cfg(windows)]
 mod access;
 #[cfg(windows)]
 mod app;
 #[cfg(windows)]
 mod chrome;
-#[cfg(windows)]
 mod config;
 #[cfg(windows)]
 mod desktop;
-#[cfg(windows)]
 mod life;
 #[cfg(windows)]
 mod gfx;
-#[cfg(windows)]
 mod horizon_mods;
-#[cfg(windows)]
 mod math;
-#[cfg(windows)]
+mod mem;
 mod modrinth;
-#[cfg(windows)]
 mod modset;
-#[cfg(windows)]
 mod net;
-#[cfg(windows)]
 mod party;
-#[cfg(windows)]
+mod pose;
 mod report;
-#[cfg(windows)]
 mod rest;
-#[cfg(windows)]
 mod saves;
-#[cfg(windows)]
 mod schematic;
 #[cfg(windows)]
 mod setup;
-#[cfg(windows)]
 mod scene;
-#[cfg(windows)]
 mod tex;
-#[cfg(windows)]
+mod trash;
 mod trophies;
+mod when;
 #[cfg(windows)]
 mod ui;
 #[cfg(windows)]
 mod update;
 #[cfg(windows)]
 mod win;
-#[cfg(windows)]
 mod world;
 
 #[cfg(windows)]

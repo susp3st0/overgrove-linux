@@ -506,7 +506,7 @@ impl Scene {
         // Photo poses come with their own turn of the arms.
         let mut inward = [0.0; 2];
         if let Some(c) = &self.photo {
-            let q = crate::app::photo::joints(c.pose, t);
+            let q = crate::pose::joints(c.pose, t);
             p.copy_from_slice(&q[..12]);
             inward = [q[12], q[13]];
         }

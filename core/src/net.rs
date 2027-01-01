@@ -91,6 +91,14 @@ pub(crate) fn sha256_of(path: &Path) -> Option<String> {
     Some(hex(&hash.finalize()))
 }
 
+/// The SHA-256 of some bytes, in lowercase hex: what Modrinth and Horizon publish for their files.
+pub fn sha256(data: &[u8]) -> Option<String> {
+    use sha2::{Digest, Sha256};
+    let mut hash = Sha256::new();
+    hash.update(data);
+    Some(hex(&hash.finalize()))
+}
+
 fn disk(path: &Path, e: std::io::Error) -> String {
     format!("Couldn't write {}: {e}. Check free disk space and that antivirus isn't blocking it.", path.display())
 }

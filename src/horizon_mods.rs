@@ -1,7 +1,7 @@
 //! Horizon's mod library: what a finished Horizon build can load, checked the way its docs ask (docs/api/content.md).
 use crate::{
     modrinth::{Item, Kind, Place, Version},
-    net, update,
+    net,
 };
 use serde::Deserialize;
 use std::{borrow::Cow, fs};
@@ -209,7 +209,7 @@ fn withdraw(place: &Place, items: &mut [Item], revoked: &[Revoked]) -> Result<()
         if !revoked.iter().any(|r| r.id == id || !r.sha256.is_empty()) {
             continue;
         }
-        let sum = fs::read(place.path(i)).ok().and_then(|d| update::sha256(&d)).unwrap_or_default();
+        let sum = fs::read(place.path(i)).ok().and_then(|d| overgrove_core::sha256(&d)).unwrap_or_default();
         if let Some(r) = revoked.iter().find(|r| r.means(&id, &sum)) {
             i.withdrawn = if r.reason.is_empty() { "Horizon's library took it back.".into() } else { r.reason.clone() };
             if !i.off {
@@ -267,7 +267,7 @@ pub fn install(place: &Place, index: &[HorizonProject], id: &str, tick: &dyn Fn(
         let got = place.list.with_file_name(format!("horizon-{}.tmp", p.id));
         net::download(&v.file.url, &got, "", &|b| tick(&format!("Downloading {}{}", p.name, overgrove_core::amount(b, v.file.size)), 0.9 * (b as f32 / v.file.size as f32).min(1.0)) && b <= v.file.size)?;
         let data = fs::read(&got).map_err(|e| format!("Couldn't read the download: {e}"))?;
-        if data.len() as u64 != v.file.size || !update::sha256(&data).is_some_and(|h| h.eq_ignore_ascii_case(&v.file.sha256)) {
+        if data.len() as u64 != v.file.size || !overgrove_core::sha256(&data).is_some_and(|h| h.eq_ignore_ascii_case(&v.file.sha256)) {
             let _ = fs::remove_file(&got);
             return Err(format!("{} didn't match its checksum, so it was thrown away. Try again later.", p.name));
         }
@@ -374,7 +374,7 @@ mod tests {
         let mut items = place.items();
         assert_eq!(items.iter().map(|i| (i.file.as_str(), i.number.as_str(), i.off)).collect::<Vec<_>>(), [("horizon-mods/bad.hmod", "", false), ("horizon-mods/fps_overlay.hmod", "3.0.4", false), ("horizon-mods/worse.hmod", "1", false)]);
         assert!(place.game.join("mods/else.jar").exists());
-        let sum = update::sha256(b"worse-1.hmod").unwrap();
+        let sum = overgrove_core::sha256(b"worse-1.hmod").unwrap();
         let revoked = serde_json::from_value::<Vec<Revoked>>(json!([{"id": "bad", "reason": "Unsafe."}, {"id": "worse", "sha256": sum}, {"id": "fps_overlay", "sha256": "0".repeat(64)}])).unwrap();
         withdraw(&place, &mut items, &revoked).unwrap();
         assert_eq!(items.iter().map(|i| i.withdrawn.as_str()).collect::<Vec<_>>(), ["Unsafe.", "", "Horizon's library took it back."]);

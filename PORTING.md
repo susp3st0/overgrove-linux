@@ -16,15 +16,24 @@ Realms, Modrinth packs, imports from other launchers, backups, skins and Discord
 Linux workflow runs them on every push. `cargo build --release` makes an `overgrove`
 binary; without the interface it starts and explains where things stand.
 
+Half of the **interface** builds and is tested on Linux too now: everything that does not
+touch a window. The world and its meshes, the scene and its camera, life and weather,
+saves, schematics, textures, Modrinth and whole mod sets, trophies, the seasonal look,
+reports, the pose math, and the small questions of memory and removal — all of it compiles
+for both systems from the same files, and its tests run with the engine's in the Linux
+workflow.
+
 ## What is Windows-only still
 
-The **interface** (`src/`) is one piece, drawn directly: a borderless window on Win32, a
-Direct3D 11 renderer, Direct2D text and shapes, UI Automation for screen readers. None of
-that exists on Linux, so the binary on Linux is the engine alone. Bringing the interface
-over is a project of its own: a window and input layer (winit or X11/Wayland directly), a
-renderer (wgpu would stand in for Direct3D 11, with the eleven HLSL shaders translated),
-and text. Until then, `src/main.rs` compiles its modules for Windows only and the Linux
-build carries the engine.
+The other half of the **interface** (`src/`) is still Windows' own, drawn directly: the
+window and its message loop (`main.rs`), the Direct3D 11 renderer with its eleven HLSL
+shaders (`gfx.rs`), Direct2D text and shapes, the pages of the app (`app/`), UI Automation
+for screen readers (`access.rs`), the installer and self-update. None of that exists on
+Linux yet. The seams are cut, though: `mem.rs`, `trash.rs` and `pose.rs` carry the pieces
+both halves need, and `net.rs` and `report.rs` split at the one place each wants a system
+of its own. Bringing the rest over is a project of its own: a window and input layer
+(winit), a renderer (wgpu would stand in for Direct3D 11, with the eleven HLSL shaders
+translated), and text.
 
 The **Horizon** loader downloads Horizon's own Windows builds; on Linux it stays
 unavailable until Horizon ships a build of its own. **Bedrock** comes from Microsoft

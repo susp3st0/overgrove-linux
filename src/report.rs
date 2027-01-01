@@ -2,10 +2,12 @@
 use crate::config::{REPOSITORY, VERSION};
 use std::path::Path;
 
-/// Takes out what a stranger has no business reading: the Windows user name, sign-in tokens, network addresses.
+/// Takes out what a stranger has no business reading: the player's name, home folder, sign-in tokens, network addresses.
 pub fn clean(s: &str) -> String {
-    let home = std::env::var("USERPROFILE").unwrap_or_default();
-    let user = std::env::var("USERNAME").unwrap_or_default();
+    #[cfg(windows)]
+    let (home, user) = (std::env::var("USERPROFILE").unwrap_or_default(), std::env::var("USERNAME").unwrap_or_default());
+    #[cfg(not(windows))]
+    let (home, user) = (std::env::var("HOME").unwrap_or_default(), std::env::var("USER").unwrap_or_default());
     clean_for(s, &home, &user)
 }
 fn clean_for(s: &str, home: &str, user: &str) -> String {
@@ -40,9 +42,9 @@ fn clean_for(s: &str, home: &str, user: &str) -> String {
     out
 }
 pub fn write(what: &str, instance: &str, log: &str) -> String {
-    let build = windows_build();
+    let system = os_name();
     let tail: Vec<&str> = log.lines().rev().take(45).collect();
-    let mut s = format!("**What happened**\n{}\n\n**About this PC**\nOvergrove {VERSION}, Windows {build}\n{instance}\n", clean(what.trim()));
+    let mut s = format!("**What happened**\n{}\n\n**About this PC**\nOvergrove {VERSION}, {system}\n{instance}\n", clean(what.trim()));
     if !tail.is_empty() {
         s += "\n**Last lines of the log**\n```\n";
         let mut lines: Vec<String> = vec![];
@@ -66,10 +68,16 @@ pub fn address(what: &str, body: &str) -> Option<String> {
     let title: String = what.trim().chars().take(70).collect();
     (!REPOSITORY.is_empty()).then(|| format!("https://github.com/{REPOSITORY}/issues/new?title={}&body={}", crate::net::escape(&clean(&title)), crate::net::escape(body)))
 }
-fn windows_build() -> String {
+/// The system Overgrove runs on, for the report.
+#[cfg(windows)]
+fn os_name() -> String {
     let mut v = windows::Win32::System::SystemInformation::OSVERSIONINFOW { dwOSVersionInfoSize: 276, ..Default::default() };
     let ok = unsafe { windows::Wdk::System::SystemServices::RtlGetVersion(&mut v) }.is_ok();
-    if ok { format!("{}.{}.{}", v.dwMajorVersion, v.dwMinorVersion, v.dwBuildNumber) } else { "10 or 11".into() }
+    if ok { format!("Windows {}.{}.{}", v.dwMajorVersion, v.dwMinorVersion, v.dwBuildNumber) } else { "Windows 10 or 11".into() }
+}
+#[cfg(not(windows))]
+fn os_name() -> String {
+    std::fs::read_to_string("/etc/os-release").ok().and_then(|s| s.lines().find_map(|l| l.strip_prefix("PRETTY_NAME=").map(|v| v.trim_matches('"').to_string()))).map(|d| format!("Linux {d}")).unwrap_or_else(|| "Linux".into())
 }
 /// If Overgrove itself fails, the reason waits here for the next start.
 pub fn watch(root: &Path) {

@@ -1,5 +1,8 @@
 //! When Overgrove draws, and when it rests: less memory and no work while nobody is looking.
+#[cfg(windows)]
 use crate::win;
+#[cfg(not(windows))]
+use crate::mem as win;
 use std::time::Instant;
 
 /// What decides how often a picture is drawn.
