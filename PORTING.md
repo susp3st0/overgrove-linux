@@ -76,5 +76,7 @@ time for the downloads, as on most Linux systems.
 ## The AppImage
 
 `scripts/make-appimage.sh` packs a Linux build into one file with linuxdeploy. The Linux
-workflow runs it as soon as the repository variable `LINUX_GUI` is set to 1 — the switch
-is off until the interface exists, so no launcher without a window is ever handed out.
+workflow builds it on every run and publishes it to the release when a tag builds. Until
+the interface arrives the file carries the engine: run from a terminal, it explains where
+the port stands and points back here, and the window of the interface is the stage still
+to come.

@@ -1,6 +1,6 @@
 # Builds the engine on Linux: every test of the launching engine runs on its second
-# platform, and the engine builds with the interface waiting. The AppImage job waits
-# for the interface: turn the repository variable LINUX_GUI to 1 when it is ready.
+# platform, and the engine builds with the interface waiting. The AppImage job packs
+# what exists on Linux into one file, and publishes it to the release when a tag builds.
 name: Linux
 on:
   push:
@@ -96,9 +96,13 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   appimage:
-    if: vars.LINUX_GUI == '1'
     needs: engine
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      # The runners have no /dev/fuse, so linuxdeploy unpacks itself instead of mounting.
+      APPIMAGE_EXTRACT_AND_RUN: "1"
     steps:
       - uses: actions/checkout@v4
       - run: rustup toolchain install stable --profile minimal
@@ -113,6 +117,15 @@ jobs:
         with:
           name: Overgrove-AppImage
           path: Overgrove-*.AppImage
+      - name: To the release, when this is a tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          gh release view "$TAG" --repo "$REPO" || gh release create "$TAG" --repo "$REPO" --title "Overgrove $TAG" --notes "See the notes on the release page."
+          gh release upload "$TAG" Overgrove-*.AppImage --repo "$REPO" --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
       - name: The error, if there was one
         if: failure()
         run: |
