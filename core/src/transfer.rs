@@ -801,7 +801,12 @@ mod tests {
     fn finds_other_launchers_and_round_trips() {
         let root = temp("transfer");
         let (appdata, home) = (root.join("appdata"), root.join("home"));
-        put(&appdata.join(".minecraft/launcher_profiles.json"), r#"{"profiles":{"a":{"name":"Main","lastVersionId":"1.20.1","lastUsed":"2"},"b":{"name":"Old","lastVersionId":"1.8.9","lastUsed":"1"}}}"#);
+        // The official launcher keeps its profiles in the app data on Windows, in the home folder on Linux.
+        #[cfg(windows)]
+        let official = &appdata;
+        #[cfg(not(windows))]
+        let official = &home;
+        put(&official.join(".minecraft/launcher_profiles.json"), r#"{"profiles":{"a":{"name":"Main","lastVersionId":"1.20.1","lastUsed":"2"},"b":{"name":"Old","lastVersionId":"1.8.9","lastUsed":"1"}}}"#);
         put(&appdata.join("PrismLauncher/instances/p/mmc-pack.json"), r#"{"components":[{"uid":"net.minecraft","version":"1.21.1"},{"uid":"net.neoforged","version":"21.1.5"}]}"#);
         put(&appdata.join("PrismLauncher/instances/p/instance.cfg"), "[General]\nname=Prism One\n");
         put(&appdata.join("PrismLauncher/instances/p/.minecraft/saves/w/level.dat"), "world");
