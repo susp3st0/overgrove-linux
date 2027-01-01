@@ -40,6 +40,7 @@ fn build(out: &str) {
     let res = Path::new(&out).join("overgrove.res");
     fs::write(&res, resources(&fs::read("assets/overgrove.ico").unwrap())).unwrap();
     println!("cargo:rustc-link-arg-bins={}", res.display());
+    println!("cargo:warning=shaders and resources written to {out}");
     // The libraries named in the exe come from System32 only.
     println!("cargo:rustc-link-arg-bins=/DEPENDENTLOADFLAG:0x800");
 }
