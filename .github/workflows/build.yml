@@ -84,11 +84,11 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Continue'
-          Select-String -Path @("root-test.log", "core-test.log", "build.log") -Pattern 'overgrove@0' | Select-Object -First 12 | ForEach-Object { Write-Output "::error::$($_.Filename): $($_.Line)" }
-          Select-String -Path @("root-test.log", "core-test.log", "build.log") -Pattern 'Compiling overgrove ' | Select-Object -First 4 | ForEach-Object { Write-Output "::error::$($_.Filename): $($_.Line)" }
-          Get-ChildItem "target\x86_64-pc-windows-msvc\debug\build" -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -like "*overgrove*" } | ForEach-Object {
-            Write-Output "::error::DIR $($_.FullName)"
-            Get-ChildItem "$($_.FullName)\out" -ErrorAction SilentlyContinue | ForEach-Object { Write-Output "::error::  OUT $($_.Name) $($_.Length)" }
+          Get-ChildItem "target\x86_64-pc-windows-msvc\debug\build\overgrove" -Directory -ErrorAction SilentlyContinue | ForEach-Object {
+            Write-Output "::error::HASH DIR: $($_.Name)"
+            if (Test-Path "$($_.FullName)\output") { Get-Content "$($_.FullName)\output" | Select-Object -First 15 | ForEach-Object { Write-Output "::error::  OUT: $_" } }
+            if (Test-Path "$($_.FullName)\stderr") { Get-Content "$($_.FullName)\stderr" | Select-Object -First 10 | ForEach-Object { Write-Output "::error::  ERR: $_" } }
+            if (Test-Path "$($_.FullName)\out") { Get-ChildItem "$($_.FullName)\out" | ForEach-Object { Write-Output "::error::  FILE $($_.Name) $($_.Length)" } }
           }
           exit 0
 
