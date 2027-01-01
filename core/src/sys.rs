@@ -173,7 +173,7 @@ pub(crate) fn process_memory_bytes(pid: u32) -> Option<u64> {
     // "VmRSS:  123456 kB": what the kernel holds for it right now.
     let status = std::fs::read_to_string(format!("/proc/{pid}/status")).ok()?;
     let kb: usize = status.lines().find_map(|l| l.strip_prefix("VmRSS:"))?.trim().split_whitespace().next()?.parse().ok()?;
-    Some(u64::from(kb) * 1024)
+    Some((kb as u64) * 1024)
 }
 
 /// Milliseconds of processor time a process has used.
@@ -393,7 +393,10 @@ pub(crate) fn srv(host: &str) -> Option<(String, u16)> {
         // A small DNS question of our own: the standard library knows names and addresses, not SRV.
         let resolver = std::fs::read_to_string("/etc/resolv.conf").ok()?.lines().find_map(|line| {
             let mut words = line.split_whitespace();
-            (words.next()? == "nameserver").then(|| words.next()?.to_string())
+            match words.next() {
+                Some("nameserver") => words.next().map(String::from),
+                _ => None,
+            }
         })?;
         let socket = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;
         socket.set_read_timeout(Some(std::time::Duration::from_secs(2))).ok()?;
