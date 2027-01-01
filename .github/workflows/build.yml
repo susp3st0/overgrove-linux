@@ -84,10 +84,12 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Continue'
-          Select-String -Path @("root-test.log", "core-test.log", "build.log") -Pattern 'cargo:' | Select-Object -First 20 | ForEach-Object { Write-Output "::error::$($_.Filename): $($_.Line)" }
-          Get-ChildItem -Recurse "target\x86_64-pc-windows-msvc\debug\build" -ErrorAction SilentlyContinue | Select-Object -First 40 | ForEach-Object { Write-Output "::error::$($_.FullName)" }
-          $head = Get-Content root-test.log -TotalCount 60 -ErrorAction SilentlyContinue
-          $head | Add-Content $env:GITHUB_STEP_SUMMARY
+          Select-String -Path @("root-test.log", "core-test.log", "build.log") -Pattern 'overgrove@0' | Select-Object -First 12 | ForEach-Object { Write-Output "::error::$($_.Filename): $($_.Line)" }
+          Select-String -Path @("root-test.log", "core-test.log", "build.log") -Pattern 'Compiling overgrove ' | Select-Object -First 4 | ForEach-Object { Write-Output "::error::$($_.Filename): $($_.Line)" }
+          Get-ChildItem "target\x86_64-pc-windows-msvc\debug\build" -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -like "*overgrove*" } | ForEach-Object {
+            Write-Output "::error::DIR $($_.FullName)"
+            Get-ChildItem "$($_.FullName)\out" -ErrorAction SilentlyContinue | ForEach-Object { Write-Output "::error::  OUT $($_.Name) $($_.Length)" }
+          }
           exit 0
 
   release:
