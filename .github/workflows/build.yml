@@ -108,6 +108,7 @@ jobs:
             gh release create $env:TAG Overgrove.exe --repo $env:REPO --title "Overgrove $env:TAG" --notes-file NEWS.md
           } else {
             gh release upload $env:TAG Overgrove.exe --repo $env:REPO --clobber
+            gh release edit $env:TAG --repo $env:REPO --notes-file NEWS.md
           }
         env:
           GH_TOKEN: ${{ github.token }}
