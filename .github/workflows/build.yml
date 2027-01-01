@@ -22,9 +22,15 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           if (-not (Select-String -Path Cargo.toml -SimpleMatch "version = `"$($env:TAG.Substring(1))`"")) { throw "Set the version in Cargo.toml to match $env:TAG first." }
-      - run: cargo test --locked --target x86_64-pc-windows-msvc
-      - run: cargo test --locked --manifest-path core/Cargo.toml --target x86_64-pc-windows-msvc
-      - run: cargo build --release --locked --target x86_64-pc-windows-msvc
+      - run: |
+          cargo test --locked --target x86_64-pc-windows-msvc 2>&1 | Tee-Object root-test.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - run: |
+          cargo test --locked --manifest-path core/Cargo.toml --target x86_64-pc-windows-msvc 2>&1 | Tee-Object core-test.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - run: |
+          cargo build --release --locked --target x86_64-pc-windows-msvc 2>&1 | Tee-Object build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         env:
           OVERGROVE_MICROSOFT_APP: ${{ secrets.OVERGROVE_MICROSOFT_APP }}
           OVERGROVE_DISCORD_APP: ${{ secrets.OVERGROVE_DISCORD_APP }}
@@ -35,6 +41,18 @@ jobs:
           path: |
             Overgrove.exe
             NEWS.md
+      - name: The error, if there was one
+        if: failure()
+        shell: pwsh
+        run: |
+          '```' | Add-Content $env:GITHUB_STEP_SUMMARY
+          foreach ($f in @("root-test.log", "core-test.log", "build.log")) {
+            if (Test-Path $f) {
+              "=== $f ===" | Add-Content $env:GITHUB_STEP_SUMMARY
+              Get-Content $f -Tail 50 | Add-Content $env:GITHUB_STEP_SUMMARY
+            }
+          }
+          '```' | Add-Content $env:GITHUB_STEP_SUMMARY
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -46,7 +64,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: Overgrove
-      - run: gh release create $env:TAG Overgrove.exe --repo $env:REPO --title "Overgrove $env:TAG" --notes-file NEWS.md
+      - run: |
+          gh release view $env:TAG --repo $env:REPO
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $env:TAG Overgrove.exe --repo $env:REPO --title "Overgrove $env:TAG" --notes-file NEWS.md
+          } else {
+            gh release upload $env:TAG Overgrove.exe --repo $env:REPO --clobber
+          }
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
