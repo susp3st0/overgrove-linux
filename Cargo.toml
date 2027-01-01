@@ -14,6 +14,10 @@ sha1 = "0.11.0"
 ureq = { version = "3.6.1", default-features = false, features = ["gzip", "native-tls"] }
 zip = { version = "9.10.1", default-features = false, features = ["deflate"] }
 
+[target.'cfg(unix)'.dependencies]
+# /proc and the allocator, for the interface's memory questions.
+libc = "0.2.192"
+
 [target.'cfg(windows)'.dependencies]
 # The interface is Windows' own; the engine above it runs everywhere.
 # `windows-core` is already part of `windows`; its COM macro needs the name.

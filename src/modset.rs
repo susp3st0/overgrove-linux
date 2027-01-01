@@ -438,7 +438,8 @@ mod tests {
         assert!(Hunt::new(two, ring).found);
     }
 
-    /// Real mods from Modrinth: cargo test real_mods -- --ignored
+    /// Real mods from Modrinth: cargo test real_mods -- --ignored. Needs app's place_of, which rides with the interface for now.
+    #[cfg(windows)]
     #[test]
     #[ignore]
     fn real_mods_move_and_come_back() {

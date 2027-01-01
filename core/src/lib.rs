@@ -38,5 +38,6 @@ pub use recap::{day_of, month_day, recap};
 pub use repair::{Repair, repair};
 pub use skins::{Cape, capes, set_cape, set_skin};
 pub use store::{Instance, Loader, ModList, Server, SessionRecord, Settings, Store, VisualProfile};
+pub use sys::trash;
 pub use copy::{Copied, CopyWhat, copy_between};
 pub use transfer::{Export, Found, Progress, duplicate, export, find_profiles, import_file, import_found};

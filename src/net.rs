@@ -111,7 +111,7 @@ pub fn sha1_of(p: &Path) -> Option<String> {
     }
 }
 
-/// Any picture Windows can read (PNG, JPEG, WebP, GIF), shrunk to fit so it costs little memory.
+/// Any picture Overgrove can read (PNG everywhere; JPEG, WebP and GIF wherever Windows' own imaging is), shrunk to fit so it costs little memory.
 pub fn picture(data: &[u8], max: u32) -> Option<Image> {
     // One at a time: unpacked side by side, they leave memory in pieces that never goes back to Windows.
     static ONE: std::sync::Mutex<()> = std::sync::Mutex::new(());
@@ -121,6 +121,12 @@ pub fn picture(data: &[u8], max: u32) -> Option<Image> {
     if (1..=max).contains(&side(16)) && (1..=max).contains(&side(20)) && let Some(img) = crate::tex::decode(data) {
         return Some(img);
     }
+    decode_rest(data, max)
+}
+
+/// The rest of the formats, with the reader each system has of its own.
+#[cfg(windows)]
+fn decode_rest(data: &[u8], max: u32) -> Option<Image> {
     use windows::Win32::{Graphics::Imaging::*, System::Com::*};
     unsafe {
         let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
@@ -147,6 +153,12 @@ pub fn picture(data: &[u8], max: u32) -> Option<Image> {
         c.CopyPixels(std::ptr::null(), w * 4, &mut px).ok()?;
         Some(Image { w, h, px })
     }
+}
+
+/// The reader Linux still waits for; PNG went above, so the icons it covers are already there.
+#[cfg(not(windows))]
+fn decode_rest(_: &[u8], _: u32) -> Option<Image> {
+    None
 }
 
 /// The skin a player wears now, by name: Mojang's own public service.
