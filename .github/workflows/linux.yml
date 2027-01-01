@@ -34,10 +34,14 @@ jobs:
           {
             echo '```'
             for f in core-test.log build.log; do
-              if [ -f "$f" ]; then echo "=== $f ==="; tail -n 50 "$f"; fi
+              if [ -f "$f" ]; then echo "=== $f ==="; tail -n 60 "$f"; fi
             done
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          MSG="$(for f in core-test.log build.log; do
+            if [ -f "$f" ]; then echo "=== $f ==="; tail -n 40 "$f"; fi
+          done | head -c 3000)"
+          echo "::error::${MSG//$'\n'/%0A}"
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')

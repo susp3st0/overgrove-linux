@@ -53,6 +53,12 @@ jobs:
             }
           }
           '```' | Add-Content $env:GITHUB_STEP_SUMMARY
+          $lines = foreach ($f in @("root-test.log", "core-test.log", "build.log")) {
+            if (Test-Path $f) { "=== $f ==="; Get-Content $f -Tail 40 }
+          }
+          $msg = ($lines | Select-Object -First 60) -join '%0A'
+          if ($msg.Length -gt 3000) { $msg = $msg.Substring(0, 3000) }
+          Write-Output "::error::$msg"
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
