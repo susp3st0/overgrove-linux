@@ -223,8 +223,8 @@ pub(crate) fn process_cpu_ms(pid: u32) -> Option<u64> {
 #[cfg(windows)]
 pub(crate) fn game_window_visible(pid: u32) -> bool {
     use windows::Win32::{
-        Foundation::{LPARAM, RECT},
-        UI::WindowsAndMessaging::{EnumWindows, GetWindowRect, GetWindowThreadProcessId, IsWindowVisible, HWND},
+        Foundation::{HWND, LPARAM, RECT},
+        UI::WindowsAndMessaging::{EnumWindows, GetWindowRect, GetWindowThreadProcessId, IsWindowVisible},
     };
     use windows::core::BOOL;
     struct Search {
@@ -352,7 +352,7 @@ pub(crate) fn trash(path: &Path, spare: &Path) -> Result<(), String> {
 /// Opens something in whatever the desktop opens it with.
 #[cfg(windows)]
 pub(crate) fn open_with(what: &str) -> bool {
-    use windows::{Win32::UI::Shell::{ShellExecuteW, SW_SHOWNORMAL}, core::{HSTRING, w}};
+    use windows::{Win32::UI::{Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOWNORMAL}, core::{HSTRING, w}};
     unsafe { ShellExecuteW(None, w!("open"), &HSTRING::from(what), None, None, SW_SHOWNORMAL) }.0 as usize > 32
 }
 #[cfg(not(windows))]
