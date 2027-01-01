@@ -1,0 +1,42 @@
+# Builds the engine on Linux: every test of the launching engine runs on its second
+# platform, and the engine builds with the interface waiting. The AppImage job waits
+# for the interface: turn the repository variable LINUX_GUI to 1 when it is ready.
+name: Linux
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal
+      # openssl is wanted by the downloads (native-tls); ubuntu has it already.
+      - run: cargo test --locked --manifest-path core/Cargo.toml
+      - run: cargo build --release --locked
+      - uses: actions/upload-artifact@v4
+        with:
+          name: overgrove-linux
+          path: target/release/overgrove
+
+  appimage:
+    if: vars.LINUX_GUI == '1'
+    needs: engine
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal
+      - run: cargo build --release --locked
+        env:
+          OVERGROVE_MICROSOFT_APP: ${{ secrets.OVERGROVE_MICROSOFT_APP }}
+          OVERGROVE_DISCORD_APP: ${{ secrets.OVERGROVE_DISCORD_APP }}
+      - run: sh scripts/make-appimage.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Overgrove-AppImage
+          path: Overgrove-*.AppImage
