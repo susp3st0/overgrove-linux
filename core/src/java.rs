@@ -217,7 +217,7 @@ fn extract_jdk(archive: &Path, dest: &Path, major: u32, progress: &dyn Fn(&str, 
 #[cfg(not(windows))]
 fn extract_jdk(archive: &Path, dest: &Path, major: u32, progress: &dyn Fn(&str, f32) -> bool) -> Result<PathBuf, String> {
     use flate2::read::GzDecoder;
-    use std::io::{Read, Write};
+    use std::io::{Read, Seek, Write};
     use std::os::unix::fs::OpenOptionsExt;
 
     // Reads a piece of the archive through, whatever it is meant for.

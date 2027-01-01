@@ -564,7 +564,8 @@ pub fn horizon_apis(root: &Path, i: Option<&Instance>) -> [Vec<String>; 2] {
     let client = i.and_then(|i| cached_horizon(&root.join("horizon"), i)).filter(|e| !horizon::is_old(e)).map(|e| e.with_file_name("horizon-client.exe")).filter(|e| e.is_file());
     let said = client
         .and_then(|e| {
-            let mut probe = Command::new(e).arg("--launch-api").stdin(Stdio::null());
+            let mut probe = Command::new(e);
+            probe.arg("--launch-api").stdin(Stdio::null());
             sys::hide(&mut probe);
             probe.output().ok()
         })
@@ -733,7 +734,8 @@ fn prepare_horizon(s: &Shared, root: &Path, instance: &Instance, who: &Player, j
             let made = horizon::prepare_old(s, root, horizon_dir, &prepare_exe)?;
             args.extend(["--resources".into(), made.to_string_lossy().into_owned()]);
         } else if prepare_exe.is_file() {
-            let mut probe = Command::new(&prepare_exe).arg("--launch-api");
+            let mut probe = Command::new(&prepare_exe);
+            probe.arg("--launch-api");
             sys::hide(&mut probe);
             let api_out = probe
                 .output()
@@ -747,7 +749,8 @@ fn prepare_horizon(s: &Shared, root: &Path, instance: &Instance, who: &Player, j
                 .unwrap_or(instance.version.as_str())
                 .to_string();
             let resources_dir = horizon_base.join("resources").join(&pinned_mc);
-            let mut check = Command::new(&prepare_exe)
+            let mut check = Command::new(&prepare_exe);
+            check
                 .args(["--check", "--root"])
                 .arg(horizon_dir)
                 .arg("--output")
@@ -1205,7 +1208,8 @@ fn play(s: &Shared, ready: Ready, who: &Player) -> Result<(), String> {
         fs::write(f, text).map_err(|e| format!("Couldn't hand Horizon the sign-in: {e}"))?;
     }
     let mut session = Some(session);
-    let mut command = Command::new(&ready.java)
+    let mut command = Command::new(&ready.java);
+    command
         .args(&ready.args)
         .envs(ready.env)
         .current_dir(&ready.game_dir)
