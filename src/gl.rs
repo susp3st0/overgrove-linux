@@ -394,10 +394,12 @@ mod tests {
         let _ = &surface;
         let ctx = not_current.make_current(&surface).expect("to take the context");
         let _ = &ctx;
-        let gl = glow::Context::from_loader_function(|name: &str| {
-            let name = CString::new(name).unwrap();
-            display.get_proc_address(&name) as *const std::ffi::c_void
-        });
+        let gl = unsafe {
+            glow::Context::from_loader_function(|name: &str| {
+                let name = CString::new(name).unwrap();
+                display.get_proc_address(&name) as *const std::ffi::c_void
+            })
+        };
         let progs = Progs::compile(&gl).expect("every pass of the translated island shader links");
         let sky = compile_sky(&gl).expect("the sky links");
         // The pipelines answered: eight passes plus the sky, and GL found no fault.
