@@ -814,74 +814,73 @@ impl Isle {
             let plain = Obj { world: shift([0.0; 3]).0, tint: [1.0; 4], ring: [0.0; 4], uv: TILE };
 
             /* the sun sees the land */
-            let g = &self.gl;
-            g.viewport(0, 0, SHADOW as i32, SHADOW as i32);
-            g.bind_framebuffer(glow::FRAMEBUFFER, Some(self.shadow_fbo));
-            g.clear(glow::DEPTH_BUFFER_BIT);
-            g.enable(glow::POLYGON_OFFSET_FILL);
-            g.polygon_offset(2.0, 4.0);
-            g.use_program(Some(self.progs.pick("shadow")));
+            self.gl.viewport(0, 0, SHADOW as i32, SHADOW as i32);
+            self.gl.bind_framebuffer(glow::FRAMEBUFFER, Some(self.shadow_fbo));
+            self.gl.clear(glow::DEPTH_BUFFER_BIT);
+            self.gl.enable(glow::POLYGON_OFFSET_FILL);
+            self.gl.polygon_offset(2.0, 4.0);
+            self.gl.use_program(Some(self.progs.pick("shadow")));
             self.put_obj(&plain);
             let land = self.land.get(&biome).map(|(l, _, _)| *l);
             if let Some(l) = &land {
-                g.bind_vertex_array(Some(l.vao));
-                g.draw_elements(glow::TRIANGLES, (l.quads * 6) as i32, glow::UNSIGNED_INT, 0);
+                self.gl.bind_vertex_array(Some(l.vao));
+                self.gl.draw_elements(glow::TRIANGLES, (l.quads * 6) as i32, glow::UNSIGNED_INT, 0);
             }
-            g.disable(glow::POLYGON_OFFSET_FILL);
+            self.gl.disable(glow::POLYGON_OFFSET_FILL);
 
             /* the picture itself */
-            g.viewport(0, 0, w as i32, h as i32);
-            g.bind_framebuffer(glow::FRAMEBUFFER, Some(self.fbo));
-            g.clear_color(0.0, 0.0, 0.0, 1.0);
-            g.clear(glow::COLOR_BUFFER_BIT | glow::DEPTH_BUFFER_BIT);
-            g.active_texture(glow::TEXTURE2);
-            g.bind_texture(glow::TEXTURE_2D, Some(self.shadow_tex));
-            g.active_texture(glow::TEXTURE0);
-            g.bind_texture(glow::TEXTURE_2D_ARRAY, Some(self.tiles));
+            self.gl.viewport(0, 0, w as i32, h as i32);
+            self.gl.bind_framebuffer(glow::FRAMEBUFFER, Some(self.fbo));
+            self.gl.clear_color(0.0, 0.0, 0.0, 1.0);
+            self.gl.clear(glow::COLOR_BUFFER_BIT | glow::DEPTH_BUFFER_BIT);
+            self.gl.active_texture(glow::TEXTURE2);
+            self.gl.bind_texture(glow::TEXTURE_2D, Some(self.shadow_tex));
+            self.gl.active_texture(glow::TEXTURE0);
+            self.gl.bind_texture(glow::TEXTURE_2D_ARRAY, Some(self.tiles));
 
-            g.depth_mask(false);
-            g.disable(glow::DEPTH_TEST);
-            g.use_program(Some(self.sky));
-            g.draw_arrays(glow::TRIANGLES, 0, 3);
-            g.enable(glow::DEPTH_TEST);
-            g.depth_mask(true);
+            self.gl.depth_mask(false);
+            self.gl.disable(glow::DEPTH_TEST);
+            self.gl.use_program(Some(self.sky));
+            self.gl.draw_arrays(glow::TRIANGLES, 0, 3);
+            self.gl.enable(glow::DEPTH_TEST);
+            self.gl.depth_mask(true);
 
-            g.use_program(Some(self.progs.pick("block")));
+            self.gl.use_program(Some(self.progs.pick("block")));
             self.put_obj(&plain);
             if let Some(l) = &land {
-                g.bind_vertex_array(Some(l.vao));
-                g.draw_elements(glow::TRIANGLES, (l.quads * 6) as i32, glow::UNSIGNED_INT, 0);
+                self.gl.bind_vertex_array(Some(l.vao));
+                self.gl.draw_elements(glow::TRIANGLES, (l.quads * 6) as i32, glow::UNSIGNED_INT, 0);
             }
 
             /* water and its falls, over the land */
-            g.enable(glow::BLEND);
-            g.blend_func(glow::SRC_ALPHA, glow::ONE_MINUS_SRC_ALPHA);
-            g.depth_mask(false);
-            g.use_program(Some(self.progs.pick("water")));
+            self.gl.enable(glow::BLEND);
+            self.gl.blend_func(glow::SRC_ALPHA, glow::ONE_MINUS_SRC_ALPHA);
+            self.gl.depth_mask(false);
+            self.gl.use_program(Some(self.progs.pick("water")));
             let (water, falls) = self.land.get(&biome).map(|(_, w, f)| (*w, *f)).unwrap_or((None, None));
             if let Some(wt) = water {
                 let tint = four(water_colour(&s.biome_style), 0.8);
                 let still = self.picture("block/water_still");
                 if let Some(still) = still {
-                    g.active_texture(glow::TEXTURE1);
-                    g.bind_texture(glow::TEXTURE_2D, Some(still));
-                    g.active_texture(glow::TEXTURE0);
+                    self.gl.active_texture(glow::TEXTURE1);
+                    self.gl.bind_texture(glow::TEXTURE_2D, Some(still));
+                    self.gl.active_texture(glow::TEXTURE0);
                     self.put_obj(&Obj { ring, tint, uv: [1.0 / 16.0, 1.0 / 16.0, 10.0, 0.0], ..plain });
-                    g.bind_vertex_array(Some(wt.vao));
-                    g.draw_elements(glow::TRIANGLES, (wt.quads * 6) as i32, glow::UNSIGNED_INT, 0);
+                    self.gl.bind_vertex_array(Some(wt.vao));
+                    self.gl.draw_elements(glow::TRIANGLES, (wt.quads * 6) as i32, glow::UNSIGNED_INT, 0);
                 }
                 let flow = self.picture("block/water_flow");
                 if let (Some(flow), Some(fs)) = (flow, falls) {
-                    g.active_texture(glow::TEXTURE1);
-                    g.bind_texture(glow::TEXTURE_2D, Some(flow));
-                    g.active_texture(glow::TEXTURE0);
+                    self.gl.active_texture(glow::TEXTURE1);
+                    self.gl.bind_texture(glow::TEXTURE_2D, Some(flow));
+                    self.gl.active_texture(glow::TEXTURE0);
                     self.put_obj(&Obj { ring, tint, uv: [0.5 / 16.0, 1.0 / 16.0, 20.0, 0.0], ..plain });
-                    g.bind_vertex_array(Some(fs.vao));
-                    g.draw_elements(glow::TRIANGLES, (fs.quads * 6) as i32, glow::UNSIGNED_INT, 0);
+                    self.gl.bind_vertex_array(Some(fs.vao));
+                    self.gl.draw_elements(glow::TRIANGLES, (fs.quads * 6) as i32, glow::UNSIGNED_INT, 0);
                 }
             }
-            g.depth_mask(true);
-            g.disable(glow::BLEND);
+            self.gl.depth_mask(true);
+            self.gl.disable(glow::BLEND);
 
             /* the picture comes home */
             let mut px = vec![0u8; (w * h * 4) as usize];
