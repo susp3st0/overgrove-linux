@@ -7,6 +7,9 @@
 //! from until the OpenGL engine arrives.
 use std::{collections::HashMap, num::NonZeroU32, sync::Arc, time::Instant};
 
+use crate::gl;
+use crate::scene::Scene;
+
 /* ---------- input, shaped like Windows' Input so the pages read both the same way ---------- */
 
 pub type Rgba = [f32; 4];
@@ -669,6 +672,9 @@ struct Overgrove {
     present: Option<softbuffer::Surface<Arc<winit::window::Window>, Arc<winit::window::Window>>>,
     blit: (u32, u32),
     paint: Option<Paint>,
+    scene: Scene,
+    isle: Option<gl::Isle>,
+    last: Instant,
     input: Input,
     script: Script,
     began: Instant,
@@ -702,6 +708,10 @@ impl winit::application::ApplicationHandler for Overgrove {
         surface.resize(NonZeroU32::new(w.max(1)).unwrap(), NonZeroU32::new(h.max(1)).unwrap()).expect("the window's picture sized");
         self.present = Some(surface);
         self.blit = (w.max(1), h.max(1));
+        // The island draws itself on a GL context of its own, beside the interface.
+        if self.isle.is_none() {
+            self.isle = gl::Isle::open(std::path::PathBuf::new());
+        }
         window.request_redraw();
     }
     fn window_event(&mut self, el: &winit::event_loop::ActiveEventLoop, id: winit::window::WindowId, event: winit::event::WindowEvent) {
@@ -833,6 +843,20 @@ impl Overgrove {
         p.text("Overgrove", a.x + 32.0, a.y + 30.0, a.w - 64.0, 30.0, true, [1.0, 1.0, 1.0, 1.0]);
         let words = "The interface is coming to Linux. This window is its engine's new home: the picture is drawn by Overgrove's own software engine, and the pages arrive next.";
         let _ = p.block(words, a.x + 32.0, a.y + 88.0, a.w - 64.0, 15.0, false, [0.75, 0.78, 0.85, 1.0]);
+        // The island, rendered for real by the GL engine, framed in the panel.
+        if let Some(isle) = &mut self.isle {
+            let now = Instant::now();
+            let dt = (now - self.last).as_secs_f32().min(0.1);
+            self.last = now;
+            self.scene.step(dt);
+            let area = r(a.x + 32.0, a.y + 150.0, a.w - 64.0, a.h - 300.0);
+            if area.w > 40.0 && area.h > 40.0 {
+                let (iw, ih) = ((area.w * s) as u32, (area.h * s) as u32);
+                if let Some(img) = isle.render(&self.scene, [iw, ih]) {
+                    p.photo(&img, area, 12.0, true);
+                }
+            }
+        }
         let y = a.y + a.h - 74.0;
         p.fill(r(a.x + 32.0, y, a.w - 64.0, 4.0), 2.0, [1.0, 1.0, 1.0, 0.18]);
         let k = ((self.began.elapsed().as_secs_f32() / 6.0) % 1.0).min(1.0);
@@ -878,6 +902,9 @@ pub fn run() -> Result<(), String> {
         present: None,
         blit: (0, 0),
         paint: None,
+        scene: Scene::new("plains", true),
+        isle: None,
+        last: Instant::now(),
         input: Input::default(),
         script: Script::load(),
         began: Instant::now(),

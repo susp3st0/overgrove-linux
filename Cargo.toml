@@ -25,10 +25,10 @@ fontdue = "0.7.2"
 softbuffer = "0.4"
 # The island's renderer: the same shaders Windows compiles, spoken in GLSL.
 glow = "0.16"
+# The GL context the island draws through, on a pixel buffer of its own.
+glutin = "0.32"
 
 [target.'cfg(unix)'.dev-dependencies]
-# The headless GL the translated shaders must link against.
-glutin = "0.32"
 raw-window-handle = "0.6"
 
 [target.'cfg(windows)'.dependencies]

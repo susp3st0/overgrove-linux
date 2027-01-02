@@ -438,3 +438,466 @@ mod tests {
         }
     }
 }
+
+
+// ===========================================================================
+// The island itself: the same renders Direct3D makes, spoken to OpenGL, drawn
+// onto a picture of its own and handed back for the interface to paint.
+// ===========================================================================
+use crate::math::*;
+use crate::scene::Scene;
+use crate::tex::{self, Image};
+use crate::world::{island, water_colour, Mesh, Tiles};
+use std::collections::HashMap;
+use std::path::PathBuf;
+
+const SHADOW: u32 = 1536;
+const LAYERS: i32 = 512;
+const QUADS: usize = 1 << 19;
+const HALF_TAN: f32 = 1.0;
+
+/// The Frame block, byte for byte as Windows packs it, so both GPUs read the same words.
+#[repr(C)]
+struct Frame {
+    vp: [[f32; 4]; 4],
+    sun_vp: [[f32; 4]; 4],
+    cam_rot: [[f32; 4]; 4],
+    cam: [f32; 4],
+    sun_dir: [f32; 4],
+    sun: [f32; 4],
+    ambient: [f32; 4],
+    shade: [f32; 4],
+    lamp_at: [[f32; 4]; 3],
+    lamp: [[f32; 4]; 3],
+    high: [f32; 4],
+    low: [f32; 4],
+    warm: [f32; 4],
+    lens: [f32; 4],
+}
+
+/// The Obj block, likewise.
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct Obj {
+    world: [[f32; 4]; 4],
+    tint: [f32; 4],
+    ring: [f32; 4],
+    uv: [f32; 4],
+}
+
+/// One uploaded mesh: its own vertex array, which remembers the shared index buffer.
+#[derive(Clone, Copy)]
+struct Land {
+    vao: glow::NativeVertexArray,
+    quads: u32,
+}
+
+/// The island's renderer on GL. Nothing here touches the window: the scene is
+/// drawn onto an offscreen picture, which the interface blits where it wants.
+pub struct Isle {
+    _display: glutin::display::Display,
+    _context: glutin::context::PossiblyCurrentContext,
+    _surface: glutin::surface::Surface<glutin::surface::PbufferSurface>,
+    gl: glow::Context,
+    progs: Progs,
+    sky: glow::NativeProgram,
+    frame_buf: glow::NativeBuffer,
+    obj_buf: glow::NativeBuffer,
+    index: glow::NativeBuffer,
+    shadow_fbo: glow::NativeFramebuffer,
+    shadow_tex: glow::NativeTexture,
+    fbo: glow::NativeFramebuffer,
+    colour: glow::NativeTexture,
+    depth: glow::NativeRenderbuffer,
+    size: (u32, u32),
+    tiles: glow::NativeTexture,
+    tile_names: Tiles,
+    uploaded: usize,
+    land: HashMap<String, (Land, Option<Land>, Option<Land>)>,
+    pictures: HashMap<String, glow::NativeTexture>,
+    dir: PathBuf,
+}
+
+impl Isle {
+    /// Opens EGL on a pixel buffer of its own; where GL refuses, the caller falls back to the software engine.
+    pub fn open(dir: PathBuf) -> Option<Isle> {
+        use glutin::config::ConfigTemplateBuilder;
+        use glutin::context::{ContextAttributesBuilder, NotCurrentGlContext};
+        use glutin::display::{Display, DisplayApiPreference, GetGlDisplay};
+        use glutin::prelude::*;
+        use glutin::surface::{PbufferSurface, SurfaceAttributesBuilder};
+
+        let display = unsafe {
+            Display::new(
+                raw_window_handle::RawDisplayHandle::Xlib(raw_window_handle::XlibDisplayHandle::new(None, 0)),
+                DisplayApiPreference::Egl,
+            )
+        }
+        .ok()?;
+        let config = unsafe { display.find_configs(ConfigTemplateBuilder::new().with_alpha_size(8).build()) }
+            .ok()?
+            .next()?;
+        let attrs = ContextAttributesBuilder::new().build(None);
+        let not_current = unsafe { display.create_context(&config, &attrs) }.ok()?;
+        let surface_attrs = SurfaceAttributesBuilder::<PbufferSurface>::new()
+            .with_largest_pbuffer(true)
+            .build(std::num::NonZeroU32::new(8).unwrap(), std::num::NonZeroU32::new(8).unwrap());
+        let surface = unsafe { display.create_pbuffer_surface(&config, &surface_attrs) }.ok()?;
+        let context = not_current.make_current(&surface).ok()?;
+        let gl = unsafe {
+            glow::Context::from_loader_function(|name: &str| {
+                let name = std::ffi::CString::new(name).unwrap();
+                display.get_proc_address(&name) as *const std::ffi::c_void
+            })
+        };
+        let progs = Progs::compile(&gl).ok()?;
+        let sky = compile_sky(&gl).ok()?;
+        Some(Self::with(display, context, surface, gl, progs, sky, dir))
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn with(
+        _display: glutin::display::Display,
+        _context: glutin::context::PossiblyCurrentContext,
+        _surface: glutin::surface::Surface<glutin::surface::PbufferSurface>,
+        gl: glow::Context,
+        progs: Progs,
+        sky: glow::NativeProgram,
+        dir: PathBuf,
+    ) -> Isle {
+        unsafe {
+            // The shared quad index buffer: every mesh is quads, drawn with one pattern.
+            let mut idx = Vec::with_capacity(QUADS * 6);
+            for q in 0..QUADS as u32 {
+                let at = q * 4;
+                idx.extend([at, at + 1, at + 2, at + 2, at + 3, at]);
+            }
+            let index = gl.create_buffer().expect("the quad pattern");
+            gl.bind_buffer(glow::ELEMENT_ARRAY_BUFFER, Some(index));
+            gl.buffer_data_u8_slice(glow::ELEMENT_ARRAY_BUFFER, bytes(&idx), glow::STATIC_DRAW);
+
+            // The sun's own picture: one depth texture, compared, 1536 wide.
+            let shadow_tex = gl.create_texture().expect("the sun's picture");
+            gl.bind_texture(glow::TEXTURE_2D, Some(shadow_tex));
+            gl.tex_image_2d(glow::TEXTURE_2D, 0, glow::DEPTH_COMPONENT32 as i32, SHADOW as i32, SHADOW as i32, 0, glow::DEPTH_COMPONENT, glow::UNSIGNED_INT, None);
+            gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_MIN_FILTER, glow::LINEAR as i32);
+            gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_MAG_FILTER, glow::LINEAR as i32);
+            gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_WRAP_S, glow::CLAMP_TO_EDGE as i32);
+            gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_WRAP_T, glow::CLAMP_TO_EDGE as i32);
+            gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_COMPARE_MODE, glow::COMPARE_REF_TO_TEXTURE as i32);
+            gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_COMPARE_FUNC, glow::LEQUAL as i32);
+            let shadow_fbo = gl.create_framebuffer().expect("the sun's picture frame");
+            gl.bind_framebuffer(glow::FRAMEBUFFER, Some(shadow_fbo));
+            gl.framebuffer_texture_2d(glow::FRAMEBUFFER, glow::DEPTH_ATTACHMENT, glow::TEXTURE_2D, Some(shadow_tex), 0);
+
+            // The picture the island lands on, empty until the first frame sizes it.
+            let colour = gl.create_texture().expect("the island's picture");
+            gl.bind_texture(glow::TEXTURE_2D, Some(colour));
+            gl.tex_image_2d(glow::TEXTURE_2D, 0, glow::RGBA8 as i32, 8, 8, 0, glow::RGBA, glow::UNSIGNED_BYTE, None);
+            gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_MIN_FILTER, glow::LINEAR as i32);
+            gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_MAG_FILTER, glow::LINEAR as i32);
+            gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_WRAP_S, glow::CLAMP_TO_EDGE as i32);
+            gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_WRAP_T, glow::CLAMP_TO_EDGE as i32);
+            let depth = gl.create_renderbuffer().expect("the island's depth");
+            gl.bind_renderbuffer(glow::RENDERBUFFER, Some(depth));
+            gl.renderbuffer_storage(glow::RENDERBUFFER, glow::DEPTH_COMPONENT24, 8, 8);
+            let fbo = gl.create_framebuffer().expect("the island's picture frame");
+            gl.bind_framebuffer(glow::FRAMEBUFFER, Some(fbo));
+            gl.framebuffer_texture_2d(glow::FRAMEBUFFER, glow::COLOR_ATTACHMENT0, glow::TEXTURE_2D, Some(colour), 0);
+            gl.framebuffer_renderbuffer(glow::FRAMEBUFFER, glow::DEPTH_ATTACHMENT, glow::RENDERBUFFER, Some(depth));
+
+            // The block textures: one array, one layer a name, five mips deep.
+            let tiles = gl.create_texture().expect("the block textures");
+            gl.bind_texture(glow::TEXTURE_2D_ARRAY, Some(tiles));
+            gl.tex_image_3d(glow::TEXTURE_2D_ARRAY, 0, glow::RGBA8 as i32, 16, 16, LAYERS, 0, glow::RGBA, glow::UNSIGNED_BYTE, None);
+            for m in 1..5u32 {
+                let s = (16 >> m) as i32;
+                gl.tex_image_3d(glow::TEXTURE_2D_ARRAY, m, glow::RGBA8 as i32, s, s, LAYERS, 0, glow::RGBA, glow::UNSIGNED_BYTE, None);
+            }
+            gl.tex_parameter_i32(glow::TEXTURE_2D_ARRAY, glow::TEXTURE_MIN_FILTER, glow::NEAREST_MIPMAP_LINEAR as i32);
+            gl.tex_parameter_i32(glow::TEXTURE_2D_ARRAY, glow::TEXTURE_MAG_FILTER, glow::NEAREST as i32);
+            gl.tex_parameter_i32(glow::TEXTURE_2D_ARRAY, glow::TEXTURE_WRAP_S, glow::CLAMP_TO_EDGE as i32);
+            gl.tex_parameter_i32(glow::TEXTURE_2D_ARRAY, glow::TEXTURE_WRAP_T, glow::CLAMP_TO_EDGE as i32);
+
+            // The two blocks of words the shaders read, in the bindings the links chose.
+            let frame_buf = gl.create_buffer().expect("the frame's words");
+            gl.bind_buffer(glow::UNIFORM_BUFFER, Some(frame_buf));
+            gl.buffer_data_size(glow::UNIFORM_BUFFER, std::mem::size_of::<Frame>() as isize, glow::STATIC_DRAW);
+            let obj_buf = gl.create_buffer().expect("the object's words");
+            gl.bind_buffer(glow::UNIFORM_BUFFER, Some(obj_buf));
+            gl.buffer_data_size(glow::UNIFORM_BUFFER, std::mem::size_of::<Obj>() as isize, glow::DYNAMIC_DRAW);
+            gl.bind_buffer_base(glow::UNIFORM_BUFFER, 0, frame_buf);
+            gl.bind_buffer_base(glow::UNIFORM_BUFFER, 1, obj_buf);
+
+            gl.enable(glow::DEPTH_TEST);
+            gl.depth_func(glow::LEQUAL);
+            gl.disable(glow::CULL_FACE);
+            gl.bind_framebuffer(glow::FRAMEBUFFER, None);
+            Isle {
+                _display,
+                _context,
+                _surface,
+                gl,
+                progs,
+                sky,
+                frame_buf,
+                obj_buf,
+                index,
+                shadow_fbo,
+                shadow_tex,
+                fbo,
+                colour,
+                depth,
+                size: (0, 0),
+                tiles,
+                tile_names: Tiles::default(),
+                uploaded: 0,
+                land: HashMap::new(),
+                pictures: HashMap::new(),
+                dir,
+            }
+        }
+    }
+
+    /// One block texture as a layer of the array.
+    fn layer(&mut self, name: &str) {
+        if self.uploaded >= LAYERS {
+            return;
+        }
+        let l = self.uploaded as i32;
+        let px = tex::mips(&tex::tile(&self.dir, name));
+        unsafe {
+            self.gl.bind_texture(glow::TEXTURE_2D_ARRAY, Some(self.tiles));
+            for (m, p) in px.iter().enumerate() {
+                let s = (16 >> m) as i32;
+                self.gl.tex_sub_image_3d(glow::TEXTURE_2D_ARRAY, m as i32, 0, 0, l, s, s, 1, glow::RGBA, glow::UNSIGNED_BYTE, Some(std::slice::from_raw_parts(p.as_ptr() as *const u8, p.len())));
+            }
+        }
+        self.uploaded += 1;
+    }
+
+    /// A single picture (water's surface, a skin), nearest-sampled.
+    fn picture(&mut self, name: &str) -> Option<glow::NativeTexture> {
+        if let Some(t) = self.pictures.get(name) {
+            return Some(*t);
+        }
+        let i = tex::load(&self.dir, name)?;
+        let t = unsafe {
+            let t = self.gl.create_texture().ok()?;
+            self.gl.bind_texture(glow::TEXTURE_2D, Some(t));
+            self.gl.tex_image_2d(glow::TEXTURE_2D, 0, glow::RGBA8 as i32, i.w as i32, i.h as i32, 0, glow::RGBA, glow::UNSIGNED_BYTE, Some(std::slice::from_raw_parts(i.px.as_ptr() as *const u8, i.px.len())));
+            self.gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_MIN_FILTER, glow::NEAREST as i32);
+            self.gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_MAG_FILTER, glow::NEAREST as i32);
+            self.gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_WRAP_S, glow::CLAMP_TO_EDGE as i32);
+            self.gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_WRAP_T, glow::CLAMP_TO_EDGE as i32);
+            t
+        };
+        self.pictures.insert(name.into(), t);
+        Some(t)
+    }
+
+    /// One mesh on the GPU, with its vertex array remembering where its numbers sit.
+    fn upload(&mut self, m: &Mesh) -> Option<Land> {
+        if m.v.is_empty() {
+            return None;
+        }
+        unsafe {
+            let vao = self.gl.create_vertex_array().ok()?;
+            self.gl.bind_vertex_array(Some(vao));
+            let vbo = self.gl.create_buffer().ok()?;
+            self.gl.bind_buffer(glow::ARRAY_BUFFER, Some(vbo));
+            self.gl.buffer_data_u8_slice(glow::ARRAY_BUFFER, bytes(&m.v), glow::STATIC_DRAW);
+            self.gl.vertex_attrib_i_pointer(0, 4, glow::SHORT, 20, 0);
+            self.gl.vertex_attrib_i_pointer(1, 4, glow::BYTE, 20, 8);
+            self.gl.vertex_attrib_i_pointer(2, 4, glow::UNSIGNED_BYTE, 20, 12);
+            self.gl.bind_buffer(glow::ELEMENT_ARRAY_BUFFER, Some(self.index));
+            self.gl.bind_vertex_array(None);
+            Some(Land { vao, quads: m.v.len() as u32 / 4 })
+        }
+    }
+
+    fn draw(&mut self, prog: &str, l: &Land, o: &Obj) {
+        unsafe {
+            self.gl.use_program(Some(self.progs.pick(prog)));
+            self.put_obj(o);
+            self.gl.bind_vertex_array(Some(l.vao));
+            self.gl.draw_elements(glow::TRIANGLES, (l.quads * 6) as i32, glow::UNSIGNED_INT, 0);
+        }
+    }
+
+    fn put_obj(&mut self, o: &Obj) {
+        unsafe {
+            self.gl.bind_buffer(glow::UNIFORM_BUFFER, Some(self.obj_buf));
+            self.gl.buffer_sub_data_u8_slice(glow::UNIFORM_BUFFER, 0, bytes(std::slice::from_ref(o)));
+        }
+    }
+
+    fn put_frame(&mut self, f: &Frame) {
+        unsafe {
+            self.gl.bind_buffer(glow::UNIFORM_BUFFER, Some(self.frame_buf));
+            self.gl.buffer_sub_data_u8_slice(glow::UNIFORM_BUFFER, 0, bytes(std::slice::from_ref(f)));
+        }
+    }
+
+    /// The island in the scene's light; the picture comes back top-down, as pictures are stored.
+    pub fn render(&mut self, s: &Scene, [w, h]: [u32; 2]) -> Option<Image> {
+        let (w, h) = (w.max(2), h.max(2));
+        // One biome's meshes, built the first time it is asked for.
+        let biome = s.biome.clone();
+        if !self.land.contains_key(&biome) {
+            let i = island(&biome, &mut self.tile_names);
+            while self.uploaded < self.tile_names.names.len().min(LAYERS as usize) {
+                let name = self.tile_names.names[self.uploaded].clone();
+                self.layer(&name);
+            }
+            let land = self.upload(&i.land)?;
+            let water = self.upload(&i.water);
+            let falls = self.upload(&i.falls);
+            self.land.insert(biome.clone(), (land, water, falls));
+        }
+        unsafe {
+            // The picture, sized to the asking.
+            if self.size != (w, h) {
+                self.gl.bind_texture(glow::TEXTURE_2D, Some(self.colour));
+                self.gl.tex_image_2d(glow::TEXTURE_2D, 0, glow::RGBA8 as i32, w as i32, h as i32, 0, glow::RGBA, glow::UNSIGNED_BYTE, None);
+                self.gl.bind_renderbuffer(glow::RENDERBUFFER, Some(self.depth));
+                self.gl.renderbuffer_storage(glow::RENDERBUFFER, glow::DEPTH_COMPONENT24, w as i32, h as i32);
+                self.size = (w, h);
+            }
+
+            /* the light, word for word as Windows packs it */
+            let aspect = w as f32 / h as f32;
+            let cam_rot = turn(s.eye_turn[0], s.eye_turn[1], 0.0);
+            let view = shift(s.eye.map(|v| -v)) * transpose(cam_rot);
+            let sun_rot = turn(-46.0, -58.0, 0.0);
+            let sun_dir = [sun_rot.0[2][0], sun_rot.0[2][1], sun_rot.0[2][2]];
+            let (half, focus) = (25.0, [0.0f32, 0.0, 0.0]);
+            let mut sun_view = shift([-focus[0], -focus[1], -focus[2]]) * transpose(sun_rot) * shift([0.0, 0.0, -60.0]);
+            for k in 0..2 {
+                let step = half * 2.0 / SHADOW as f32;
+                sun_view.0[3][k] = (sun_view.0[3][k] / step).round() * step;
+            }
+            let sun_vp = sun_view * ortho(half, 1.0, 120.0);
+            let four = |c: V3, a: f32| [c[0], c[1], c[2], a];
+            let gloom = if s.falling.0 == crate::life::Fall::Rain { s.falling.1 * 0.5 } else { 0.0 };
+            let dull = |c: V3| mix(c, [(c[0] + c[1] + c[2]) / 3.0 * 0.86; 3], gloom);
+            let day = s.day();
+            let dusk = s.dusk();
+            let (la, lb) = ([-4.5, 1.9, 1.5], [4.5, 2.1, -3.5]);
+            let glow = [1.0, 0.46, 0.13f32];
+            let dark = 1.0 - day;
+            let lamp = |x: f32| four(glow.map(|c| c * dark * (2.3 + 0.16 * (s.clock * 7.0 + x).sin())), 0.0);
+            let [hx, hy, cx, cy] = s.crop.unwrap_or([HALF_TAN * aspect, HALF_TAN, 0.0, 0.0]);
+            let mut lens = perspective(hy, hx / hy, s.near(), 1200.0);
+            (lens.0[2][0], lens.0[2][1]) = (cx / hx, cy / hy);
+            let mut lean = shift([0.0; 3]);
+            (lean.0[2][0], lean.0[2][1]) = (-cx, -cy);
+            let f = Frame {
+                vp: (view * lens).0,
+                sun_vp: sun_vp.0,
+                cam_rot: (lean * cam_rot).0,
+                cam: four(s.eye, s.clock),
+                sun_dir: four(sun_dir, s.painted),
+                sun: four(mix(mix([0.42, 0.52, 0.86], mix([1.0, 0.96, 0.88], [1.0, 0.68, 0.42], dusk), day).map(|c| c * (0.5 + day * 0.72) * (1.0 - gloom * 0.7)), [1.0, 0.95, 0.87], 0.0), 0.0),
+                ambient: four(mix([0.21, 0.25, 0.42], [0.45, 0.49, 0.57], day), 0.0),
+                shade: four(mix([0.16, 0.18, 0.34], [0.34, 0.33, 0.44], day), 0.0),
+                lamp_at: [four(la, 0.0), four(lb, 0.0), [1.0, 1.6, -2.6, 0.0]],
+                lamp: [lamp(la[0]), lamp(lb[0]), four([0.42, 0.1, 1.0].map(|c| c * s.lit * 1.7), 0.0)],
+                high: four(dull(mix([0.03, 0.045, 0.13], [0.46, 0.67, 0.98], day)), 1.0),
+                low: four(dull(mix([0.11, 0.14, 0.30], [0.80, 0.89, 0.99], day)), 1.0),
+                warm: [1.0, 0.66, 0.47, dusk * 0.85],
+                lens: [hx, hy, (1.0 - day * 1.6).max(0.0), 1.0 / SHADOW as f32],
+            };
+            self.put_frame(&f);
+            let ring = [s.now_ring[0], s.now_ring[1], 1.0, 0.0];
+            const TILE: [f32; 4] = [1.0 / 16.0, 1.0 / 16.0, 0.0, 0.0];
+            let plain = Obj { world: shift([0.0; 3]).0, tint: [1.0; 4], ring: [0.0; 4], uv: TILE };
+
+            /* the sun sees the land */
+            let g = &self.gl;
+            g.viewport(0, 0, SHADOW as i32, SHADOW as i32);
+            g.bind_framebuffer(glow::FRAMEBUFFER, Some(self.shadow_fbo));
+            g.clear(glow::DEPTH_BUFFER_BIT);
+            g.enable(glow::POLYGON_OFFSET_FILL);
+            g.polygon_offset(2.0, 4.0);
+            g.use_program(Some(self.progs.pick("shadow")));
+            self.put_obj(&plain);
+            let land = self.land.get(&biome).map(|(l, _, _)| *l);
+            if let Some(l) = &land {
+                g.bind_vertex_array(Some(l.vao));
+                g.draw_elements(glow::TRIANGLES, (l.quads * 6) as i32, glow::UNSIGNED_INT, 0);
+            }
+            g.disable(glow::POLYGON_OFFSET_FILL);
+
+            /* the picture itself */
+            g.viewport(0, 0, w as i32, h as i32);
+            g.bind_framebuffer(glow::FRAMEBUFFER, Some(self.fbo));
+            g.clear_color(0.0, 0.0, 0.0, 1.0);
+            g.clear(glow::COLOR_BUFFER_BIT | glow::DEPTH_BUFFER_BIT);
+            g.active_texture(glow::TEXTURE2);
+            g.bind_texture(glow::TEXTURE_2D, Some(self.shadow_tex));
+            g.active_texture(glow::TEXTURE0);
+            g.bind_texture(glow::TEXTURE_2D_ARRAY, Some(self.tiles));
+
+            g.depth_mask(false);
+            g.disable(glow::DEPTH_TEST);
+            g.use_program(Some(self.sky));
+            g.draw_arrays(glow::TRIANGLES, 0, 3);
+            g.enable(glow::DEPTH_TEST);
+            g.depth_mask(true);
+
+            g.use_program(Some(self.progs.pick("block")));
+            self.put_obj(&plain);
+            if let Some(l) = &land {
+                g.bind_vertex_array(Some(l.vao));
+                g.draw_elements(glow::TRIANGLES, (l.quads * 6) as i32, glow::UNSIGNED_INT, 0);
+            }
+
+            /* water and its falls, over the land */
+            g.enable(glow::BLEND);
+            g.blend_func(glow::SRC_ALPHA, glow::ONE_MINUS_SRC_ALPHA);
+            g.depth_mask(false);
+            g.use_program(Some(self.progs.pick("water")));
+            let (water, falls) = self.land.get(&biome).map(|(_, w, f)| (*w, *f)).unwrap_or((None, None));
+            if let Some(wt) = water {
+                let tint = four(water_colour(&s.biome_style), 0.8);
+                let still = self.picture("block/water_still");
+                if let Some(still) = still {
+                    g.active_texture(glow::TEXTURE1);
+                    g.bind_texture(glow::TEXTURE_2D, Some(still));
+                    g.active_texture(glow::TEXTURE0);
+                    self.put_obj(&Obj { ring, tint, uv: [1.0 / 16.0, 1.0 / 16.0, 10.0, 0.0], ..plain });
+                    g.bind_vertex_array(Some(wt.vao));
+                    g.draw_elements(glow::TRIANGLES, (wt.quads * 6) as i32, glow::UNSIGNED_INT, 0);
+                }
+                let flow = self.picture("block/water_flow");
+                if let (Some(flow), Some(fs)) = (flow, falls) {
+                    g.active_texture(glow::TEXTURE1);
+                    g.bind_texture(glow::TEXTURE_2D, Some(flow));
+                    g.active_texture(glow::TEXTURE0);
+                    self.put_obj(&Obj { ring, tint, uv: [0.5 / 16.0, 1.0 / 16.0, 20.0, 0.0], ..plain });
+                    g.bind_vertex_array(Some(fs.vao));
+                    g.draw_elements(glow::TRIANGLES, (fs.quads * 6) as i32, glow::UNSIGNED_INT, 0);
+                }
+            }
+            g.depth_mask(true);
+            g.disable(glow::BLEND);
+
+            /* the picture comes home */
+            let mut px = vec![0u8; (w * h * 4) as usize];
+            g.read_pixels_into_buffer(0, 0, w as i32, h as i32, glow::RGBA, glow::UNSIGNED_BYTE, &mut px);
+            for y in 0..h as usize / 2 {
+                let (top, bot) = (y * w as usize * 4, (h as usize - 1 - y) * w as usize * 4);
+                for k in 0..w as usize * 4 {
+                    px.swap(top + k, bot + k);
+                }
+            }
+            Some(Image { w, h, px })
+        }
+    }
+}
+
+/// The bytes of plain numbers, as the GPU wants them.
+fn bytes<T>(v: &[T]) -> &[u8] {
+    unsafe { std::slice::from_raw_parts(v.as_ptr() as *const u8, std::mem::size_of_val(v)) }
+}
