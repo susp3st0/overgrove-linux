@@ -64,7 +64,7 @@ layout(location = 2) in uvec4 t;
 /// `vsMain`: blocks, water, clouds, cards and the room, one vertex path.
 const VS_MAIN_BODY: &str = r#"
 out vec4 pos;
-out centroid vec2 uv;
+centroid out vec2 uv;
 out vec3 w;
 out vec3 n;
 out vec2 l;
@@ -115,7 +115,7 @@ uniform sampler2DShadow shadowMap; // 2
 
 /// The block-facing interface the fragment stages receive.
 const FRAG_PROLOGUE: &str = r#"
-in centroid vec2 uv;
+centroid in vec2 uv;
 in vec3 w;
 in vec3 n;
 in vec2 l;
