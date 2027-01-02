@@ -40,7 +40,9 @@ jobs:
                 grep -n "pub fn \|pub struct \|pub enum \|impl " "$f" 2>/dev/null | head -70
               done
             } >> test.log 2>&1
-            gh api --method PUT "repos/$REPO/contents/test.log" -f message="What the shaders said" -f branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" -f content="$(base64 -w0 test.log)" >/dev/null || true
+            BR="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+            S="$(gh api "repos/$REPO/contents/test.log?ref=$BR" --jq .sha 2>/dev/null || true)"
+            gh api --method PUT "repos/$REPO/contents/test.log" -f message="What the shaders said" -f branch="$BR" -f content="$(base64 -w0 test.log)" ${S:+-F sha="$S"} >/dev/null || true
             exit 1
           }
         env:
@@ -65,7 +67,9 @@ jobs:
           echo "::error::${MSG//$'\n'/%0A}"
           ls -la overgrove.png run.log 2>/dev/null || true
           test -f overgrove.png && test $(wc -c < overgrove.png) -gt 2000 || {
-            gh api --method PUT "repos/$REPO/contents/run.log" -f message="What the window said" -f branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" -f content="$(base64 -w0 run.log; printf 'PNG: '; ls -la overgrove.png 2>/dev/null || echo none)" >/dev/null || true
+            BR="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+            S="$(gh api "repos/$REPO/contents/run.log?ref=$BR" --jq .sha 2>/dev/null || true)"
+            gh api --method PUT "repos/$REPO/contents/run.log" -f message="What the window said" -f branch="$BR" -f content="$(base64 -w0 run.log; printf 'PNG: '; ls -la overgrove.png 2>/dev/null || echo none)" ${S:+-F sha="$S"} >/dev/null || true
             exit 1
           }
         env:
