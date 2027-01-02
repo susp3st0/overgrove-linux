@@ -27,7 +27,9 @@ jobs:
       - name: The window, driven by the script and screenshotted
         run: |
           command -v xvfb-run >/dev/null || sudo apt-get install -y xvfb
-          OVERGROVE_SCRIPT="wait 1; shot overgrove.png; wait 1; quit" timeout 60 xvfb-run -a target/release/overgrove
+          OVERGROVE_SCRIPT="wait 1; shot overgrove.png; wait 1; quit" timeout 60 xvfb-run -a target/release/overgrove 2>&1 | tee run.log || true
+          MSG="$(tail -n 8 run.log | head -c 2000)"
+          echo "::error::${MSG//$'\n'/%0A}"
           test -f overgrove.png && test $(wc -c < overgrove.png) -gt 20000
       - uses: actions/upload-artifact@v4
         with:
