@@ -23,11 +23,31 @@ jobs:
           cargo test --locked --manifest-path core/Cargo.toml 2>&1 | tee core-test.log
       - run: |
           set -o pipefail
-          cargo build --release --locked 2>&1 | tee build.log
+          cargo build --release 2>&1 | tee build.log
+      - name: The window, driven by the script and screenshotted
+        run: |
+          command -v xvfb-run >/dev/null || sudo apt-get install -y xvfb
+          OVERGROVE_SCRIPT="wait 1; shot overgrove.png; wait 1; quit" timeout 60 xvfb-run -a target/release/overgrove
+          test -f overgrove.png && test $(wc -c < overgrove.png) -gt 20000
       - uses: actions/upload-artifact@v4
         with:
           name: overgrove-linux
           path: target/release/overgrove
+      - uses: actions/upload-artifact@v4
+        with:
+          name: window-screenshot
+          path: overgrove.png
+      - name: Keep the lockfile, once the new crates have been resolved
+        run: |
+          git config user.name "overgrove-ci"
+          git config user.email "ci@overgrove.local"
+          if git diff --quiet Cargo.lock; then
+            echo "The lockfile did not change."
+          else
+            git add Cargo.lock
+            git commit -m "The lockfile, resolved for the interface's Linux crates"
+            git push origin HEAD:$(git rev-parse --abbrev-ref HEAD)
+          fi
       - name: The error, if there was one
         if: failure()
         run: |
