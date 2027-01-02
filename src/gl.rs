@@ -250,10 +250,13 @@ fn vs_source(body: &str) -> String {
     glued(&["#version 330 core\n", SAMPLERS, ATTRS, FRAME, OBJ, COMMON, VERT_EXTRA, body])
 }
 
-/// One fragment stage: its prologue, the blocks, and whichever maths it calls.
-fn fs_source(body: &[&str]) -> String {
+/// One fragment stage: its prologue, the blocks, the maths it calls, and its main.
+fn fs_source(fns: &[&str], body: &str) -> String {
     let mut s = glued(&["#version 330 core\n", SAMPLERS, FRAME, OBJ, COMMON]);
-    s.push_str(&glued(body));
+    s.push_str(&glued(fns));
+    s.push_str("\nvoid main() {\n");
+    s.push_str(body);
+    s.push_str("}\n");
     s
 }
 
@@ -283,10 +286,10 @@ impl Progs {
 
     /// Compiles all eight passes; the messages read like the HLSL compiler's.
     pub fn compile(gl: &glow::Context) -> Result<Progs, String> {
-        let pass = |vs_body: &str, fs_body: &[&str]| -> Result<glow::NativeProgram, String> {
+        let pass = |vs_body: &str, fns: &[&str], body: &str| -> Result<glow::NativeProgram, String> {
             let (v, f) = (
                 link(gl, glow::VERTEX_SHADER, &vs_source(vs_body))?,
-                link(gl, glow::FRAGMENT_SHADER, &fs_source(fs_body))?,
+                link(gl, glow::FRAGMENT_SHADER, &fs_source(fns, body))?,
             );
             finish(gl, v, f)
         };
@@ -297,12 +300,12 @@ impl Progs {
         };
         Ok(Progs {
             shadow,
-            block: pass(VS_MAIN_BODY, &[LIGHT, PS_BLOCK_BODY])?,
-            skin: pass(VS_MAIN_BODY, &[LIGHT, PS_SKIN_BODY])?,
-            water: pass(VS_MAIN_BODY, &[LIGHT, STRIP, PS_WATER_BODY])?,
-            portal: pass(VS_MAIN_BODY, &[STRIP, PS_PORTAL_BODY])?,
-            cloud: pass(VS_MAIN_BODY, &[PS_CLOUD_BODY])?,
-            card: pass(VS_MAIN_BODY, &[PS_CARD_BODY])?,
+            block: pass(VS_MAIN_BODY, &[LIGHT], PS_BLOCK_BODY)?,
+            skin: pass(VS_MAIN_BODY, &[LIGHT], PS_SKIN_BODY)?,
+            water: pass(VS_MAIN_BODY, &[LIGHT, STRIP], PS_WATER_BODY)?,
+            portal: pass(VS_MAIN_BODY, &[STRIP], PS_PORTAL_BODY)?,
+            cloud: pass(VS_MAIN_BODY, &[], PS_CLOUD_BODY)?,
+            card: pass(VS_MAIN_BODY, &[], PS_CARD_BODY)?,
         })
     }
 }
