@@ -53,6 +53,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
+          EGL_PLATFORM: surfaceless
+          GALLIUM_DRIVER: llvmpipe
       - name: Keep the lockfile, so Windows' own locked build finds the same crates
         run: |
           git config user.name "overgrove-ci"
