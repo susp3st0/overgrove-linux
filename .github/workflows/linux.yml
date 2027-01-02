@@ -117,6 +117,8 @@ jobs:
             if [ -f "$f" ]; then echo "=== $f ==="; tail -n 40 "$f"; fi
           done | head -c 3000)"
           echo "::error::${MSG//$'\n'/%0A}"
+          MSG="$(grep -n -A7 'error\[' build.log 2>/dev/null | head -c 2800)"
+          echo "::error::the compiler's words: ${MSG//$'\n'/%0A}"
           MSG="$(grep -n -A8 -E 'error\[|panicked at|test result: FAILED|failures:|assertion' test.log 2>/dev/null | tail -n 44 | head -c 2800)"
           echo "::error::the shaders' words: ${MSG//$'\n'/%0A}"
       - name: The errors, one by one (1)
