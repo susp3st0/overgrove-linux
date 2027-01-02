@@ -214,8 +214,7 @@ void main() {
 }
 "#;
 
-const PS_SKY_FULL: &str = r#"
-#version 330 core
+const PS_SKY_BODY: &str = r#"
 in vec3 dir;
 out vec4 colour;
 void main() {
@@ -341,7 +340,7 @@ fn finish(gl: &glow::Context, v: glow::NativeShader, f: glow::NativeShader) -> R
 /// The sky has no vertex input of its own, so it is linked on its own.
 pub fn compile_sky(gl: &glow::Context) -> Result<glow::NativeProgram, String> {
     let v = link(gl, glow::VERTEX_SHADER, &glued(&["#version 330 core\n", FRAME, OBJ, VS_SKY_BODY]))?;
-    let f = link(gl, glow::FRAGMENT_SHADER, &glued(&["#version 330 core\n", FRAME, OBJ, PS_SKY_FULL]))?;
+    let f = link(gl, glow::FRAGMENT_SHADER, &glued(&["#version 330 core\n", FRAME, OBJ, PS_SKY_BODY]))?;
     unsafe {
         let prog = gl.create_program().expect("a program to hold the sky");
         gl.attach_shader(prog, v);
