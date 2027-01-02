@@ -363,13 +363,37 @@ mod tests {
 
     #[test]
     fn every_pass_links() {
-        let display = Display::new(DisplayApiPreference::Egl).expect("EGL, even headless");
+        use glutin::config::ConfigTemplateBuilder;
+        use glutin::context::{ContextAttributesBuilder, NotCurrentGlContext};
+        use glutin::display::{Display, DisplayApiPreference, GetGlDisplay};
+        use glutin::prelude::*;
+        use glutin::surface::{PbufferSurface, SurfaceAttributesBuilder};
+        use winit::dpi::PhysicalSize;
+
+        // EGL on its own, with no window behind it: the island's shaders still answer.
+        let display = unsafe {
+            Display::new(
+                raw_window_handle::RawDisplayHandle::Egl(raw_window_handle::EglDisplayHandle::new()),
+                DisplayApiPreference::Egl,
+            )
+        }
+        .expect("EGL, even headless");
+        let config = display
+            .find_configs(ConfigTemplateBuilder::new().with_alpha_size(8).build())
+            .expect("GL configs offered")
+            .next()
+            .expect("a GL config");
         let attrs = ContextAttributesBuilder::new().build(None);
-        let ctx = unsafe { display.create_context(&GlConfig::default(), &attrs) }.expect("a headless GL context");
-        let ctx = ctx.make_current().expect("to take the context");
+        let not_current = unsafe { display.create_context(&config, &attrs) }.expect("a headless GL context");
+        let surface_attrs = SurfaceAttributesBuilder::<PbufferSurface>::new()
+            .with_largest_pbuffer(true)
+            .build(Some(PhysicalSize::new(8, 8)));
+        let surface = unsafe { display.create_surface(&config, &surface_attrs) }.expect("a pbuffer to draw on");
+        let ctx = not_current.make_current(&surface).expect("to take the context");
         let gl = glow::Context::from_loader_function(|name| {
-            ctx.display().get_proc_address(name) as *const std::ffi::c_void
+            display.get_proc_address(name) as *const std::ffi::c_void
         });
+        let _ = &ctx;
         let progs = Progs::compile(&gl).expect("every pass of the translated island shader links");
         let sky = compile_sky(&gl).expect("the sky links");
         // The pipelines answered: eight passes plus the sky, and GL found no fault.

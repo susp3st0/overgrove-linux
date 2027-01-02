@@ -27,6 +27,7 @@ glow = "0.16"
 [target.'cfg(unix)'.dev-dependencies]
 # The headless GL the translated shaders must link against.
 glutin = "0.32"
+raw-window-handle = "0.6"
 
 [target.'cfg(windows)'.dependencies]
 # The interface is Windows' own; the engine above it runs everywhere.
