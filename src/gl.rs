@@ -425,6 +425,7 @@ mod tests {
         let sky = compile_sky(&gl).expect("the sky links");
         // The pipelines answered: eight passes plus the sky, and GL found no fault.
         unsafe {
+            while gl.get_error() != glow::NO_ERROR {} // the context may carry flags from its birth
             let vao = gl.create_vertex_array().expect("a vertex array to hold nothing yet");
             gl.bind_vertex_array(Some(vao));
             assert_eq!(gl.get_error(), glow::NO_ERROR, "GL found a fault in the translated shaders");
