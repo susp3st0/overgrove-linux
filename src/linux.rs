@@ -567,9 +567,9 @@ pub fn outline(d: &str) -> Vec<([f32; 2], [f32; 2])> {
         if first.is_ascii_alphabetic() {
             flush(cmd, &nums, &mut at, &mut start, &mut out);
             cmd = first;
-            nums = part[1..].split(' ').filter_map(|n| n.parse().ok()).collect();
+            nums = part[1..].split(' ').filter_map(|n: &str| n.parse::<f32>().ok()).collect();
         } else {
-            nums.extend(part.split(' ').filter_map(|n| n.parse().ok()));
+            nums.extend(part.split(' ').filter_map(|n: &str| n.parse::<f32>().ok()));
         }
         if nums.len() >= need(cmd) {
             flush(cmd, &nums, &mut at, &mut start, &mut out);
@@ -685,7 +685,8 @@ impl winit::application::ApplicationHandler for Overgrove {
             .with_inner_size(winit::dpi::LogicalSize::new(1280.0, 800.0))
             .with_min_inner_size(winit::dpi::LogicalSize::new(500.0, 400.0));
         let window = Arc::new(el.create_window(attrs).expect("the desktop gave a window"));
-        let (w, h) = window.inner_size();
+        let sz = window.inner_size();
+        let (w, h) = (sz.width, sz.height);
         let mut engine = Engine::open(true).expect("the software engine always answers");
         engine.resize(w, h);
         let mut paint = Paint::new(engine);
