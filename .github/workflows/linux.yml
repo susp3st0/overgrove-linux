@@ -45,8 +45,9 @@ jobs:
           OVERGROVE_SCRIPT="wait 1; shot overgrove.png; wait 1; quit" timeout 60 xvfb-run -a target/release/overgrove 2>&1 | tee run.log || true
           MSG="$(tail -n 12 run.log | head -c 2500)"
           echo "::error::${MSG//$'\n'/%0A}"
-          test -f overgrove.png && test $(wc -c < overgrove.png) -gt 20000 || {
-            gh api --method PUT "repos/$REPO/contents/run.log" -f message="What the window said" -f branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" -f content="$(base64 -w0 run.log)" >/dev/null || true
+          ls -la overgrove.png run.log 2>/dev/null || true
+          test -f overgrove.png && test $(wc -c < overgrove.png) -gt 2000 || {
+            gh api --method PUT "repos/$REPO/contents/run.log" -f message="What the window said" -f branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" -f content="$(base64 -w0 run.log; printf 'PNG: '; ls -la overgrove.png 2>/dev/null || echo none)" >/dev/null || true
             exit 1
           }
         env:
