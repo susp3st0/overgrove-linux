@@ -1,19 +1,19 @@
  Downloading crates ...
+  Downloaded gl_generator v0.14.0
   Downloaded glutin_egl_sys v0.7.1
   Downloaded glutin_glx_sys v0.6.1
   Downloaded xml-rs v0.8.29
-  Downloaded gl_generator v0.14.0
   Downloaded glutin v0.32.3
   Downloaded khronos_api v3.1.0
    Compiling cfg-if v1.0.5
    Compiling proc-macro2 v1.0.112
-   Compiling unicode-ident v1.0.27
    Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
    Compiling log v0.4.35
    Compiling pkg-config v0.3.34
    Compiling bitflags v2.13.2
-   Compiling find-msvc-tools v0.1.18
    Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.18
    Compiling libc v0.2.192
    Compiling cc v1.15.0
    Compiling once_cell v1.21.4
@@ -32,25 +32,25 @@
    Compiling wayland-client v0.31.15
    Compiling khronos_api v3.1.0
    Compiling vcpkg v0.2.15
-   Compiling simd-adler32 v0.3.10
    Compiling wayland-scanner v0.31.11
+   Compiling simd-adler32 v0.3.10
    Compiling openssl-sys v0.9.119
-   Compiling getrandom v0.4.4
    Compiling typenum v1.20.1
+   Compiling getrandom v0.4.4
    Compiling crc32fast v1.5.6
    Compiling xml-rs v0.8.29
    Compiling hybrid-array v0.4.16
    Compiling zeroize_derive v1.5.0
    Compiling gl_generator v0.14.0
    Compiling syn v3.0.10
-   Compiling rustix v0.38.44
    Compiling thiserror v1.0.69
    Compiling rustversion v1.0.23
    Compiling adler2 v2.0.1
+   Compiling rustix v0.38.44
    Compiling zeroize v1.9.2
    Compiling thiserror-impl v1.0.69
-   Compiling linux-raw-sys v0.4.15
    Compiling cfg_aliases v0.2.2
+   Compiling linux-raw-sys v0.4.15
    Compiling version_check v0.9.5
    Compiling zerocopy v0.8.66
    Compiling ahash v0.8.17
@@ -60,48 +60,45 @@
    Compiling crypto-common v0.2.2
    Compiling block-buffer v0.12.3
    Compiling x11-dl v2.21.0
-   Compiling openssl v0.10.83
-   Compiling itoa v1.0.19
    Compiling zlib-rs v0.6.10
    Compiling httparse v1.10.1
    Compiling serde_core v1.0.230
    Compiling cpufeatures v0.3.2
-   Compiling const-oid v0.10.3
    Compiling foreign-types-shared v0.1.1
+   Compiling const-oid v0.10.3
    Compiling slab v0.4.12
-   Compiling foreign-types v0.3.2
-   Compiling digest v0.11.3
+   Compiling openssl v0.10.83
+   Compiling itoa v1.0.19
    Compiling calloop v0.13.0
+   Compiling digest v0.11.3
+   Compiling foreign-types v0.3.2
    Compiling openssl-macros v0.1.2
    Compiling constant_time_eq v0.6.2
-   Compiling cursor-icon v1.2.0
-   Compiling ttf-parser v0.25.1
-   Compiling flate2 v1.1.11
    Compiling bytes v1.12.2
-   Compiling arrayref v0.3.9
    Compiling strict-num v0.1.1
    Compiling base64ct v1.8.3
    Compiling xcursor v0.3.12
+   Compiling flate2 v1.1.11
+   Compiling arrayref v0.3.9
    Compiling native-tls v0.2.18
    Compiling zmij v1.0.23
-   Compiling xkeysym v0.2.1
    Compiling bytemuck v1.25.2
    Compiling smithay-client-toolkit v0.19.2
-   Compiling http v1.6.0
+   Compiling xkeysym v0.2.1
+   Compiling cursor-icon v1.2.0
+   Compiling ttf-parser v0.25.1
+   Compiling wayland-csd-frame v0.3.0
    Compiling tiny-skia-path v0.11.4
    Compiling wayland-cursor v0.31.14
    Compiling pem-rfc7468 v1.0.0
-   Compiling owned_ttf_parser v0.25.3
+   Compiling http v1.6.0
    Compiling wayland-protocols-wlr v0.3.12
-   Compiling wayland-csd-frame v0.3.0
+   Compiling owned_ttf_parser v0.25.3
    Compiling calloop-wayland-source v0.3.0
    Compiling rustls-pki-types v1.16.0
    Compiling glutin_glx_sys v0.6.1
    Compiling glutin_egl_sys v0.7.1
    Compiling memmap2 v0.9.12
-   Compiling openssl-probe v0.2.2
-   Compiling equivalent v1.0.3
-   Compiling serde_json v1.0.157
    Compiling serde v1.0.230
    Compiling hashbrown v0.17.2
    Compiling bumpalo v3.20.4
@@ -109,9 +106,12 @@
    Compiling ab_glyph_rasterizer v0.1.10
    Compiling base64 v0.23.1
    Compiling percent-encoding v2.3.2
-   Compiling ab_glyph v0.2.33
-   Compiling indexmap v2.15.0
+   Compiling openssl-probe v0.2.2
+   Compiling serde_json v1.0.157
+   Compiling equivalent v1.0.3
    Compiling ureq-proto v0.7.3
+   Compiling indexmap v2.15.0
+   Compiling ab_glyph v0.2.33
    Compiling tiny-skia v0.11.4
    Compiling zopfli v0.8.4
    Compiling webpki-root-certs v1.0.12
@@ -133,13 +133,12 @@
    Compiling sctk-adwaita v0.10.1
    Compiling sha1 v0.11.0
    Compiling sha2 v0.11.3
-   Compiling xkbcommon-dl v0.4.2
    Compiling hashbrown v0.13.2
+   Compiling xkbcommon-dl v0.4.2
    Compiling wayland-protocols-plasma v0.3.12
    Compiling md-5 v0.11.0
    Compiling miniz_oxide v0.8.9
    Compiling fdeflate v0.3.7
-   Compiling smol_str v0.2.2
    Compiling ttf-parser v0.15.2
    Compiling dpi v0.1.2
    Compiling overgrove v0.2.2 (/home/runner/work/overgrove-linux/overgrove-linux)
@@ -152,6 +151,7 @@ warning: unused import: `std::env`
   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
 warning: `overgrove` (build script) generated 1 warning
+   Compiling smol_str v0.2.2
    Compiling png v0.18.1
    Compiling fontdue v0.7.3
    Compiling overgrove-core v0.1.0 (/home/runner/work/overgrove-linux/overgrove-linux/core)
@@ -1241,18 +1241,18 @@ warning: function `water_colour` is never used
      |        ^^^^^^^^^^^^
 
 warning: `overgrove` (bin "overgrove" test) generated 114 warnings (run `cargo fix --bin "overgrove" -p overgrove --tests` to apply 5 suggestions)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 43.55s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 27.99s
      Running unittests src/main.rs (target/debug/build/overgrove/d3ca76f9fa9bbe36/out/overgrove-d3ca76f9fa9bbe36)
 
 running 33 tests
 test horizon_mods::tests::brings_what_a_mod_needs ... ok
-test horizon_mods::tests::offers_only_what_it_can_trust_and_load ... ok
-test horizon_mods::tests::real_library ... ignored
 test horizon_mods::tests::mods_are_switched_on_and_listed ... ok
 test horizon_mods::tests::misplaced_mods_move_and_withdrawn_ones_go_off ... ok
-test modrinth::tests::descriptions ... ok
-test modrinth::tests::facets_follow_the_instance ... ok
+test horizon_mods::tests::real_library ... ignored
 test life::tests::weather_fits_the_island_and_the_season ... ok
+test horizon_mods::tests::offers_only_what_it_can_trust_and_load ... ok
+test modrinth::tests::facets_follow_the_instance ... ok
+test modrinth::tests::descriptions ... ok
 MESA-EGL: warning: DRI3 error: Could not get DRI3 device
 MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
 test modset::tests::an_earlier_setup_comes_back ... ok
@@ -1285,8 +1285,8 @@ failures:
 
 ---- gl::tests::every_pass_links stdout ----
 
-thread 'gl::tests::every_pass_links' (7858) panicked at src/gl.rs:425:41:
-every pass of the translated island shader links: "0:67(30): error: `uv' undeclared\n0:67(25): error: cannot construct `vec3' from a non-numeric data type\n0:67(10): error: no matching function for call to `texture(sampler2DArray, error)'; candidates are:\n0:67(10): error:    vec4 texture(sampler1D, float)\n0:67(10): error:    ivec4 texture(isampler1D, float)\n0:67(10): error:    uvec4 texture(usampler1D, float)\n0:67(10): error:    vec4 texture(sampler2D, vec2)\n0:67(10): error:    ivec4 texture(isampler2D, vec2)\n0:67(10): error:    uvec4 texture(usampler2D, vec2)\n0:67(10): error:    vec4 texture(sampler3D, vec3)\n0:67(10): error:    ivec4 texture(isampler3D, vec3)\n0:67(10): error:    uvec4 texture(usampler3D, vec3)\n0:67(10): error:    vec4 texture(samplerCube, vec3)\n0:67(10): error:    ivec4 texture(isamplerCube, vec3)\n0:67(10): error:    uvec4 texture(usamplerCube, vec3)\n0:67(10): error:    float texture(sampler1DShadow, vec3)\n0:67(10): error:    float texture(sampler2DShadow, vec3)\n0:67(10): error:    float texture(samplerCubeShadow, vec4)\n0:67(10): error:    vec4 texture(sampler1DArray, vec2)\n0:67(10): error:    ivec4 texture(isampler1DArray, vec2)\n0:67(10): error:    uvec4 texture(usampler1DArray, vec2)\n0:67(10): error:    vec4 texture(sampler2DArray, vec3)\n0:67(10): error:    ivec4 texture(isampler2DArray, vec3)\n0:67(10): error:    uvec4 texture(usampler2DArray, vec3)\n0:67(10): error:    float texture(sampler1DArrayShadow, vec3)\n0:67(10): error:    float texture(sampler2DArrayShadow, vec4)\n0:67(10): error:    vec4 texture(sampler2DRect, vec2)\n0:67(10): error:    ivec4 texture(isampler2DRect, vec2)\n0:67(10): error:    uvec4 texture(usampler2DRect, vec2)\n0:67(10): error:    float texture(sampler2DRectShadow, vec3)\n0:67(10): error:    vec4 texture(sampler1D, float, float)\n0:67(10): error:    ivec4 texture(isampler1D, float, float)\n0:67(10): error:    uvec4 texture(usampler1D, float, float)\n0:67(10): error:    vec4 texture(sampler2D, vec2, float)\n0:67(10): error:    ivec4 texture(isampler2D, vec2, float)\n0:67(10): error:    uvec4 texture(usampler2D, vec2, float)\n0:67(10): error:    vec4 texture(sampler3D, vec3, float)\n0:67(10): error:    ivec4 texture(isampler3D, vec3, float)\n0:67(10): error:    uvec4 texture(usampler3D, vec3, float)\n0:67(10): error:    vec4 texture(samplerCube, vec3, float)\n0:67(10): error:    ivec4 texture(isamplerCube, vec3, float)\n0:67(10): error:    uvec4 texture(usamplerCube, vec3, float)\n0:67(10): error:    float texture(sampler1DShadow, vec3, float)\n0:67(10): error:    float texture(sampler2DShadow, vec3, float)\n0:67(10): error:    float texture(samplerCubeShadow, vec4, float)\n0:67(10): error:    vec4 texture(sampler1DArray, vec2, float)\n0:67(10): error:    ivec4 texture(isampler1DArray, vec2, float)\n0:67(10): error:    uvec4 texture(usampler1DArray, vec2, float)\n0:67(10): error:    vec4 texture(sampler2DArray, vec3, float)\n0:67(10): error:    ivec4 texture(isampler2DArray, vec3, float)\n0:67(10): error:    uvec4 texture(usampler2DArray, vec3, float)\n0:67(10): error:    float texture(sampler1DArrayShadow, vec3, float)\n0:68(15): warning: `t' used uninitialized\n0:70(1): error: `colour' undeclared\n0:70(57): error: `w' undeclared\n0:70(60): error: `n' undeclared\n0:70(48): error: no matching function for call to `textured(error, error)'; candidates are:\n0:70(48): error:    float textured(vec3, vec3)\n0:70(31): error: no matching function for call to `mix(vec3, vec3, error)'; candidates are:\n0:70(31): error:    float mix(float, float, float)\n0:70(31): error:    vec2 mix(vec2, vec2, float)\n0:70(31): error:    vec3 mix(vec3, vec3, float)\n0:70(31): error:    vec4 mix(vec4, vec4, float)\n0:70(31): error:    vec2 mix(vec2, vec2, vec2)\n0:70(31): error:    vec3 mix(vec3, vec3, vec3)\n0:70(31): error:    vec4 mix(vec4, vec4, vec4)\n0:70(31): error:    float mix(float, float, bool)\n0:70(31): error:    vec2 mix(vec2, vec2, bvec2)\n0:70(31): error:    vec3 mix(vec3, vec3, bvec3)\n0:70(31): error:    vec4 mix(vec4, vec4, bvec4)\n0:70(21): error: no matching function for call to `linearise(error)'; candidates are:\n0:70(21): error:    vec3 linearise(vec3)\n0:70(66): error: `w' undeclared\n0:70(69): error: `n' undeclared\n0:70(72): error: `l' undeclared\n0:70(72): error: type mismatch\n0:70(17): error: no matching function for call to `lit(error, error, error, error)'; candidates are:\n0:70(17): error:    vec3 lit(vec3, vec3, vec3, float)\n0:70(10): error: no matching function for call to `encode(error, float)'; candidates are:\n0:70(10): error:    vec4 encode(vec3, float)\n"
+thread 'gl::tests::every_pass_links' (7459) panicked at src/gl.rs:426:36:
+the sky links: "0:23(1): preprocessor error: #version must appear on the first line\n"
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
 
