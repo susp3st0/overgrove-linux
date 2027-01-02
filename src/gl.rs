@@ -297,7 +297,8 @@ impl Progs {
             let v = link(gl, glow::VERTEX_SHADER, &vs_source(VS_SHADOW_BODY))?;
             let f = link(gl, glow::FRAGMENT_SHADER, PS_SHADOW_FULL)?;
             finish(gl, v, f)
-        };
+        }
+        .map_err(|e| format!("shadow: {e}"))?;
         Ok(Progs {
             shadow,
             block: pass(VS_MAIN_BODY, &[LIGHT], PS_BLOCK_BODY)?,
