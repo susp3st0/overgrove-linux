@@ -848,7 +848,7 @@ impl Overgrove {
             }
             self.blit = (pw, ph);
         }
-        if let (Some(sf), Some(p)) = (self.present.as_mut(), &self.paint) {
+        if let Some(sf) = self.present.as_mut() {
             if let Ok(mut buf) = sf.buffer_mut() {
                 if let Engine::Software { px, .. } = p.engine() {
                     for (at, q) in px.chunks_exact(4).enumerate() {
