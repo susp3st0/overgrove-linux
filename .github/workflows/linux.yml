@@ -33,6 +33,13 @@ jobs:
           set -o pipefail
           sudo apt-get install -y libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri
           cargo test --locked 2>&1 | tee test.log || {
+            {
+              echo '=== glutin 0.32 signatures, as written ==='
+              for f in ~/.cargo/registry/src/*/glutin-0.32.3/src/display.rs ~/.cargo/registry/src/*/glutin-0.32.3/src/context.rs ~/.cargo/registry/src/*/glutin-0.32.3/src/surface.rs; do
+                echo "--- $f"
+                grep -n "pub fn \|pub struct \|pub enum \|impl " "$f" 2>/dev/null | head -70
+              done
+            } >> test.log 2>&1
             gh api --method PUT "repos/$REPO/contents/test.log" -f message="What the shaders said" -f branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" -f content="$(base64 -w0 test.log)" >/dev/null || true
             exit 1
           }
