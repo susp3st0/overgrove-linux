@@ -21,6 +21,8 @@ libc = "0.2.192"
 winit = "0.30"
 # The bundled Inter, rasterised: the same fonts Windows draws with.
 fontdue = "0.7.2"
+# Puts the engine's picture on the window, on X11 and Wayland both.
+softbuffer = "0.4"
 # The island's renderer: the same shaders Windows compiles, spoken in GLSL.
 glow = "0.16"
 
