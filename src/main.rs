@@ -1,6 +1,8 @@
 //! Overgrove: a light Minecraft launcher.
 #![cfg_attr(windows, windows_subsystem = "windows")]
 // The interface's Windows-only parts stay behind cfg(windows) until their Linux halves arrive.
+#[cfg(not(windows))]
+mod linux;
 #[cfg(windows)]
 mod access;
 #[cfg(windows)]
@@ -697,11 +699,11 @@ fn shot(g: &Gfx, t: &ID3D11Texture2D, path: &str) -> Result<()> {
     }
 }
 
-/// The interface is Windows' own for now: Direct3D 11, Direct2D and the borderless window.
-/// The engine it sits on runs on Linux already; see PORTING.md for what works and what is
-/// still to come.
+/// The interface opens on Linux with its own software engine; the pages arrive on top of it.
 #[cfg(not(windows))]
 fn main() {
-    eprintln!("Overgrove's graphical interface doesn't run on Linux yet. The engine it sits on does; see PORTING.md.");
-    std::process::exit(1);
+    if let Err(e) = linux::run() {
+        eprintln!("Overgrove could not open its window: {e}");
+        std::process::exit(1);
+    }
 }
