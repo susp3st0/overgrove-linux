@@ -371,7 +371,7 @@ mod tests {
         let display = unsafe {
             Display::new(
                 raw_window_handle::RawDisplayHandle::Xlib(raw_window_handle::XlibDisplayHandle::new(
-                    std::ptr::null_mut(),
+                    None,
                     0,
                 )),
                 DisplayApiPreference::Egl,
