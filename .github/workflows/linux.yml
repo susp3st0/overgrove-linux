@@ -35,12 +35,13 @@ jobs:
           cargo test --locked 2>&1 | tee test.log || {
             {
               echo '=== glutin 0.32 signatures, as written ==='
-              for f in ~/.cargo/registry/src/*/glutin-0.32.3/src/display.rs ~/.cargo/registry/src/*/glutin-0.32.3/src/config.rs ~/.cargo/registry/src/*/glutin-0.32.3/src/context.rs ~/.cargo/registry/src/*/glutin-0.32.3/src/surface.rs; do
-                echo "--- $f"
-                grep -n -A4 "pub unsafe fn new\|fn find_configs\|fn create_context\|fn create_surface\|fn get_proc_address\|fn make_current\|fn build(\|pub fn with_\|pub struct ConfigTemplateBuilder\|pub enum DisplayApiPreference\|pub enum ConfigTemplate" "$f" 2>/dev/null | head -120
-              done
-              echo '=== DisplayApiPreference variants ==='
-              grep -n -A30 "pub enum DisplayApiPreference" ~/.cargo/registry/src/*/glutin-0.32.3/src/display.rs 2>/dev/null | head -40
+              D=$(ls -d ~/.cargo/registry/src/*/glutin-0.32.3/src 2>/dev/null)
+              grep -n -A6 "fn find_configs\|fn create_context\|fn create_pbuffer_surface\|fn create_window_surface\|fn create_pixmap_surface\|fn get_proc_address" "$D/display.rs" 2>/dev/null | head -60
+              echo '=== how the EGL backend reads the display handle ==='
+              grep -n -B2 -A12 "fn new(" "$D/backends/egl/display.rs" 2>/dev/null | head -80
+              grep -n "RawDisplayHandle\|native_display\|DEFAULT_DISPLAY\|Wayland\|Xlib\|Xcb" "$D/backends/egl/display.rs" 2>/dev/null | head -40
+              echo '=== pbuffer build, in full ==='
+              sed -n '165,200p' "$D/surface.rs" 2>/dev/null
             } >> test.log 2>&1
             BR="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
             S="$(gh api "repos/$REPO/contents/test.log?ref=$BR" --jq .sha 2>/dev/null || true)"
