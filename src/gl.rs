@@ -4,6 +4,7 @@
 //! HLSL names, and `mul(v, M)` reads as `v * M`, since the CPU hands over the
 //! same bytes in the same row-major order.
 #![allow(dead_code)] // the passes land one tranche at a time
+use glow::HasContext;
 
 /// The two uniform blocks, in exactly the order `scene.hlsl` lays them out, so
 /// one Rust struct each can feed both platforms.
