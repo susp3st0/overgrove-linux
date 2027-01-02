@@ -14,8 +14,12 @@ permissions:
 jobs:
   engine:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # the lockfile, once resolved, goes back on the branch
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.ref }}
       - run: rustup toolchain install stable --profile minimal
       # openssl is wanted by the downloads (native-tls); ubuntu has it already.
       - run: |
@@ -24,9 +28,20 @@ jobs:
       - run: |
           set -o pipefail
           cargo build --release 2>&1 | tee build.log
+      - name: Keep the lockfile, so Windows' own locked build finds the same crates
+        run: |
+          git config user.name "overgrove-ci"
+          git config user.email "ci@overgrove.local"
+          if git diff --quiet Cargo.lock; then
+            echo "The lockfile did not change."
+          else
+            git add Cargo.lock
+            git commit -m "The lockfile, resolved for the interface's Linux crates"
+            git push origin "HEAD:${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" || true
+          fi
       - name: The window, driven by the script and screenshotted
         run: |
-          command -v xvfb-run >/dev/null || sudo apt-get install -y xvfb
+          sudo apt-get install -y xvfb libxkbcommon-x11-0
           OVERGROVE_SCRIPT="wait 1; shot overgrove.png; wait 1; quit" timeout 60 xvfb-run -a target/release/overgrove 2>&1 | tee run.log || true
           MSG="$(tail -n 8 run.log | head -c 2000)"
           echo "::error::${MSG//$'\n'/%0A}"
@@ -39,17 +54,6 @@ jobs:
         with:
           name: window-screenshot
           path: overgrove.png
-      - name: Keep the lockfile, once the new crates have been resolved
-        run: |
-          git config user.name "overgrove-ci"
-          git config user.email "ci@overgrove.local"
-          if git diff --quiet Cargo.lock; then
-            echo "The lockfile did not change."
-          else
-            git add Cargo.lock
-            git commit -m "The lockfile, resolved for the interface's Linux crates"
-            git push origin HEAD:$(git rev-parse --abbrev-ref HEAD)
-          fi
       - name: The error, if there was one
         if: failure()
         run: |
