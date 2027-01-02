@@ -244,7 +244,9 @@ fn vs_source(body: &str) -> String {
 
 /// One fragment stage: its prologue, the blocks, and whichever maths it calls.
 fn fs_source(body: &[&str]) -> String {
-    glued(&[&["#version 330 core\n", SAMPLERS, FRAME, OBJ, COMMON][..], body])
+    let mut s = glued(&["#version 330 core\n", SAMPLERS, FRAME, OBJ, COMMON]);
+    s.push_str(&glued(body));
+    s
 }
 
 /// One compiled pass; draw calls pick one by name.
