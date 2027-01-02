@@ -23,6 +23,9 @@ winit = "0.30"
 fontdue = "0.7.2"
 # The island's renderer: the same shaders Windows compiles, spoken in GLSL.
 glow = "0.16"
+
+[target.'cfg(unix)'.dev-dependencies]
+# The headless GL the translated shaders must link against.
 glutin = "0.32"
 
 [target.'cfg(windows)'.dependencies]

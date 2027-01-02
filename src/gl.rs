@@ -273,15 +273,15 @@ impl Progs {
 
     /// Compiles all eight passes; the messages read like the HLSL compiler's.
     pub fn compile(gl: &glow::Context) -> Result<Progs, String> {
-        let pass = |vs_body: &str, fs_body: &[&str]| -> Result<u32, String> {
+        let pass = |vs_body: &str, fs_body: &[&str]| -> Result<glow::NativeProgram, String> {
             let (v, f) = (
                 link(gl, glow::VERTEX_SHADER, &vs_source(vs_body))?,
                 link(gl, glow::FRAGMENT_SHADER, &fs_source(fs_body))?,
             );
             unsafe {
                 let prog = gl.create_program().expect("a program to hold the pass");
-                gl.attach_program(v, prog);
-                gl.attach_program(f, prog);
+                gl.attach_shader(prog, v);
+                gl.attach_shader(prog, f);
                 gl.link_program(prog);
                 if !gl.get_program_link_status(prog) {
                     return Err(gl.get_program_info_log(prog));
@@ -315,13 +315,13 @@ impl Progs {
 }
 
 /// The sky has no vertex input of its own, so it is linked on its own.
-pub fn compile_sky(gl: &glow::Context) -> Result<u32, String> {
+pub fn compile_sky(gl: &glow::Context) -> Result<glow::NativeProgram, String> {
     let v = link(gl, glow::VERTEX_SHADER, &glued(&["#version 330 core\n", FRAME, OBJ, VS_SKY_BODY]))?;
     let f = link(gl, glow::FRAGMENT_SHADER, &glued(&["#version 330 core\n", FRAME, OBJ, PS_SKY_FULL]))?;
     unsafe {
         let prog = gl.create_program().expect("a program to hold the sky");
-        gl.attach_program(v, prog);
-        gl.attach_program(f, prog);
+        gl.attach_shader(prog, v);
+        gl.attach_shader(prog, f);
         gl.link_program(prog);
         if !gl.get_program_link_status(prog) {
             return Err(gl.get_program_info_log(prog));
@@ -338,7 +338,7 @@ pub fn compile_sky(gl: &glow::Context) -> Result<u32, String> {
     }
 }
 
-fn link(gl: &glow::Context, kind: u32, src: &str) -> Result<u32, String> {
+fn link(gl: &glow::Context, kind: u32, src: &str) -> Result<glow::NativeShader, String> {
     unsafe {
         let shader = gl.create_shader(kind).expect("a shader to hold a stage");
         gl.shader_source(shader, src);
