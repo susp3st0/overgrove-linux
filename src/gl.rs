@@ -452,7 +452,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 
 const SHADOW: u32 = 1536;
-const LAYERS: i32 = 512;
+const LAYERS: usize = 512;
 const QUADS: usize = 1 << 19;
 const HALF_TAN: f32 = 1.0;
 
@@ -609,10 +609,10 @@ impl Isle {
             // The block textures: one array, one layer a name, five mips deep.
             let tiles = gl.create_texture().expect("the block textures");
             gl.bind_texture(glow::TEXTURE_2D_ARRAY, Some(tiles));
-            gl.tex_image_3d(glow::TEXTURE_2D_ARRAY, 0, glow::RGBA8, 16, 16, LAYERS, 0, glow::RGBA, glow::UNSIGNED_BYTE, glow::PixelUnpackData::Slice(None));
+            gl.tex_image_3d(glow::TEXTURE_2D_ARRAY, 0, glow::RGBA8 as i32, 16, 16, LAYERS as i32, 0, glow::RGBA, glow::UNSIGNED_BYTE, glow::PixelUnpackData::Slice(None));
             for m in 1..5u32 {
                 let s = (16 >> m) as i32;
-                gl.tex_image_3d(glow::TEXTURE_2D_ARRAY, m as i32, glow::RGBA8, s, s, LAYERS, 0, glow::RGBA, glow::UNSIGNED_BYTE, glow::PixelUnpackData::Slice(None));
+                gl.tex_image_3d(glow::TEXTURE_2D_ARRAY, m as i32, glow::RGBA8 as i32, s, s, LAYERS as i32, 0, glow::RGBA, glow::UNSIGNED_BYTE, glow::PixelUnpackData::Slice(None));
             }
             gl.tex_parameter_i32(glow::TEXTURE_2D_ARRAY, glow::TEXTURE_MIN_FILTER, glow::NEAREST_MIPMAP_LINEAR as i32);
             gl.tex_parameter_i32(glow::TEXTURE_2D_ARRAY, glow::TEXTURE_MAG_FILTER, glow::NEAREST as i32);
@@ -622,12 +622,12 @@ impl Isle {
             // The two blocks of words the shaders read, in the bindings the links chose.
             let frame_buf = gl.create_buffer().expect("the frame's words");
             gl.bind_buffer(glow::UNIFORM_BUFFER, Some(frame_buf));
-            gl.buffer_data_size(glow::UNIFORM_BUFFER, std::mem::size_of::<Frame>() as usize, glow::STATIC_DRAW);
+            gl.buffer_data_size(glow::UNIFORM_BUFFER, std::mem::size_of::<Frame>() as i32, glow::STATIC_DRAW);
             let obj_buf = gl.create_buffer().expect("the object's words");
             gl.bind_buffer(glow::UNIFORM_BUFFER, Some(obj_buf));
-            gl.buffer_data_size(glow::UNIFORM_BUFFER, std::mem::size_of::<Obj>() as usize, glow::DYNAMIC_DRAW);
-            gl.bind_buffer_base(glow::UNIFORM_BUFFER, 0, frame_buf);
-            gl.bind_buffer_base(glow::UNIFORM_BUFFER, 1, obj_buf);
+            gl.buffer_data_size(glow::UNIFORM_BUFFER, std::mem::size_of::<Obj>() as i32, glow::DYNAMIC_DRAW);
+            gl.bind_buffer_base(glow::UNIFORM_BUFFER, 0, Some(frame_buf));
+            gl.bind_buffer_base(glow::UNIFORM_BUFFER, 1, Some(obj_buf));
 
             gl.enable(glow::DEPTH_TEST);
             gl.depth_func(glow::LEQUAL);
