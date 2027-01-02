@@ -252,7 +252,7 @@ fn vs_source(body: &str) -> String {
 
 /// One fragment stage: its prologue, the blocks, the maths it calls, and its main.
 fn fs_source(fns: &[&str], body: &str) -> String {
-    let mut s = glued(&["#version 330 core\n", SAMPLERS, FRAME, OBJ, COMMON]);
+    let mut s = glued(&["#version 330 core\n", SAMPLERS, FRAME, OBJ, COMMON, FRAG_PROLOGUE]);
     s.push_str(&glued(fns));
     s.push_str("\nvoid main() {\n");
     s.push_str(body);
