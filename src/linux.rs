@@ -632,7 +632,10 @@ impl Script {
         let Some(s) = self.steps.pop_front() else { return };
         match s.split_once(' ').unwrap_or((&s, "")) {
             ("wait", t) => self.until = Instant::now() + std::time::Duration::from_secs_f32(t.parse().unwrap_or(1.0)),
-            ("shot", p) => shot(paint.engine(), paint.engine().size(), p),
+            ("shot", p) => {
+                let (w, h) = paint.engine().size();
+                shot(paint.engine(), (w, h), p)
+            }
             ("quit", _) => self.done = true,
             _ => {}
         }
