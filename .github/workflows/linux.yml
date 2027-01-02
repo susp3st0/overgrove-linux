@@ -45,7 +45,14 @@ jobs:
           OVERGROVE_SCRIPT="wait 1; shot overgrove.png; wait 1; quit" timeout 60 xvfb-run -a target/release/overgrove 2>&1 | tee run.log || true
           MSG="$(tail -n 12 run.log | head -c 2500)"
           echo "::error::${MSG//$'\n'/%0A}"
-          test -f overgrove.png && test $(wc -c < overgrove.png) -gt 20000
+          test -f overgrove.png && test $(wc -c < overgrove.png) -gt 20000 || {
+            git config user.name "overgrove-ci"
+            git config user.email "ci@overgrove.local"
+            git add run.log
+            git commit -m "What the window said"
+            git push origin "HEAD:${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" || true
+            exit 1
+          }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
