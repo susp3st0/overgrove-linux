@@ -31,8 +31,9 @@ jobs:
       # The island's translated shaders must link on real GL, even headless.
       - run: |
           set -o pipefail
-          sudo apt-get install -y libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri || echo "::error::apt failed"
-          cargo test --locked 2>&1 | tee test.log || {
+          sudo apt-get update -qq || echo "::error::apt update failed"
+          sudo apt-get install -y libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri || echo "::error::apt install failed: $(sudo apt-get install -y libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri 2>&1 | tail -c 500)"
+          cargo test 2>&1 | tee test.log || {
             {
               echo '=== glutin 0.32 signatures, as written ==='
               D=$(ls -d ~/.cargo/registry/src/*/glutin-0.32.3/src 2>/dev/null)
@@ -97,12 +98,12 @@ jobs:
         run: |
           {
             echo '```'
-            for f in core-test.log build.log; do
+            for f in core-test.log build.log test.log run.log; do
               if [ -f "$f" ]; then echo "=== $f ==="; tail -n 60 "$f"; fi
             done
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          MSG="$(for f in core-test.log build.log; do
+          MSG="$(for f in core-test.log build.log test.log run.log; do
             if [ -f "$f" ]; then echo "=== $f ==="; tail -n 40 "$f"; fi
           done | head -c 3000)"
           echo "::error::${MSG//$'\n'/%0A}"
