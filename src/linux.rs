@@ -853,7 +853,7 @@ impl Overgrove {
             if area.w > 40.0 && area.h > 40.0 {
                 let (iw, ih) = ((area.w * s) as u32, (area.h * s) as u32);
                 if let Some(img) = isle.render(&self.scene, [iw, ih]) {
-                    p.photo(&img, area, 12.0, true);
+                    p.photo(&Image { w: img.w, h: img.h, px: img.px }, area, 12.0, true);
                 }
             }
         }

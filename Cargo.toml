@@ -27,6 +27,7 @@ softbuffer = "0.4"
 glow = "0.16"
 # The GL context the island draws through, on a pixel buffer of its own.
 glutin = "0.32"
+raw-window-handle = "0.6"
 
 [target.'cfg(unix)'.dev-dependencies]
 raw-window-handle = "0.6"

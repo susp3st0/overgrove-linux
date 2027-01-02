@@ -579,7 +579,7 @@ impl Isle {
             // The sun's own picture: one depth texture, compared, 1536 wide.
             let shadow_tex = gl.create_texture().expect("the sun's picture");
             gl.bind_texture(glow::TEXTURE_2D, Some(shadow_tex));
-            gl.tex_image_2d(glow::TEXTURE_2D, 0, glow::DEPTH_COMPONENT32 as i32, SHADOW as i32, SHADOW as i32, 0, glow::DEPTH_COMPONENT, glow::UNSIGNED_INT, None);
+            gl.tex_image_2d(glow::TEXTURE_2D, 0, glow::DEPTH_COMPONENT32 as i32, SHADOW as i32, SHADOW as i32, 0, glow::DEPTH_COMPONENT, glow::UNSIGNED_INT, glow::PixelUnpackData::Slice(None));
             gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_MIN_FILTER, glow::LINEAR as i32);
             gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_MAG_FILTER, glow::LINEAR as i32);
             gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_WRAP_S, glow::CLAMP_TO_EDGE as i32);
@@ -593,7 +593,7 @@ impl Isle {
             // The picture the island lands on, empty until the first frame sizes it.
             let colour = gl.create_texture().expect("the island's picture");
             gl.bind_texture(glow::TEXTURE_2D, Some(colour));
-            gl.tex_image_2d(glow::TEXTURE_2D, 0, glow::RGBA8 as i32, 8, 8, 0, glow::RGBA, glow::UNSIGNED_BYTE, None);
+            gl.tex_image_2d(glow::TEXTURE_2D, 0, glow::RGBA8 as i32, 8, 8, 0, glow::RGBA, glow::UNSIGNED_BYTE, glow::PixelUnpackData::Slice(None));
             gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_MIN_FILTER, glow::LINEAR as i32);
             gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_MAG_FILTER, glow::LINEAR as i32);
             gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_WRAP_S, glow::CLAMP_TO_EDGE as i32);
@@ -609,10 +609,10 @@ impl Isle {
             // The block textures: one array, one layer a name, five mips deep.
             let tiles = gl.create_texture().expect("the block textures");
             gl.bind_texture(glow::TEXTURE_2D_ARRAY, Some(tiles));
-            gl.tex_image_3d(glow::TEXTURE_2D_ARRAY, 0, glow::RGBA8 as i32, 16, 16, LAYERS, 0, glow::RGBA, glow::UNSIGNED_BYTE, None);
+            gl.tex_image_3d(glow::TEXTURE_2D_ARRAY, 0, glow::RGBA8 as i32, 16, 16, LAYERS, 0, glow::RGBA, glow::UNSIGNED_BYTE, glow::PixelUnpackData::Slice(None));
             for m in 1..5u32 {
                 let s = (16 >> m) as i32;
-                gl.tex_image_3d(glow::TEXTURE_2D_ARRAY, m, glow::RGBA8 as i32, s, s, LAYERS, 0, glow::RGBA, glow::UNSIGNED_BYTE, None);
+                gl.tex_image_3d(glow::TEXTURE_2D_ARRAY, m, glow::RGBA8 as i32, s, s, LAYERS, 0, glow::RGBA, glow::UNSIGNED_BYTE, glow::PixelUnpackData::Slice(None));
             }
             gl.tex_parameter_i32(glow::TEXTURE_2D_ARRAY, glow::TEXTURE_MIN_FILTER, glow::NEAREST_MIPMAP_LINEAR as i32);
             gl.tex_parameter_i32(glow::TEXTURE_2D_ARRAY, glow::TEXTURE_MAG_FILTER, glow::NEAREST as i32);
@@ -622,10 +622,10 @@ impl Isle {
             // The two blocks of words the shaders read, in the bindings the links chose.
             let frame_buf = gl.create_buffer().expect("the frame's words");
             gl.bind_buffer(glow::UNIFORM_BUFFER, Some(frame_buf));
-            gl.buffer_data_size(glow::UNIFORM_BUFFER, std::mem::size_of::<Frame>() as isize, glow::STATIC_DRAW);
+            gl.buffer_data_size(glow::UNIFORM_BUFFER, std::mem::size_of::<Frame>() as i32, glow::STATIC_DRAW);
             let obj_buf = gl.create_buffer().expect("the object's words");
             gl.bind_buffer(glow::UNIFORM_BUFFER, Some(obj_buf));
-            gl.buffer_data_size(glow::UNIFORM_BUFFER, std::mem::size_of::<Obj>() as isize, glow::DYNAMIC_DRAW);
+            gl.buffer_data_size(glow::UNIFORM_BUFFER, std::mem::size_of::<Obj>() as i32, glow::DYNAMIC_DRAW);
             gl.bind_buffer_base(glow::UNIFORM_BUFFER, 0, frame_buf);
             gl.bind_buffer_base(glow::UNIFORM_BUFFER, 1, obj_buf);
 
@@ -670,7 +670,7 @@ impl Isle {
             self.gl.bind_texture(glow::TEXTURE_2D_ARRAY, Some(self.tiles));
             for (m, p) in px.iter().enumerate() {
                 let s = (16 >> m) as i32;
-                self.gl.tex_sub_image_3d(glow::TEXTURE_2D_ARRAY, m as i32, 0, 0, l, s, s, 1, glow::RGBA, glow::UNSIGNED_BYTE, Some(std::slice::from_raw_parts(p.as_ptr() as *const u8, p.len())));
+                self.gl.tex_sub_image_3d(glow::TEXTURE_2D_ARRAY, m as i32, 0, 0, l, s, s, 1, glow::RGBA, glow::UNSIGNED_BYTE, glow::PixelUnpackData::Slice(Some(std::slice::from_raw_parts(p.as_ptr() as *const u8, p.len()))));
             }
         }
         self.uploaded += 1;
@@ -685,7 +685,7 @@ impl Isle {
         let t = unsafe {
             let t = self.gl.create_texture().ok()?;
             self.gl.bind_texture(glow::TEXTURE_2D, Some(t));
-            self.gl.tex_image_2d(glow::TEXTURE_2D, 0, glow::RGBA8 as i32, i.w as i32, i.h as i32, 0, glow::RGBA, glow::UNSIGNED_BYTE, Some(std::slice::from_raw_parts(i.px.as_ptr() as *const u8, i.px.len())));
+            self.gl.tex_image_2d(glow::TEXTURE_2D, 0, glow::RGBA8 as i32, i.w as i32, i.h as i32, 0, glow::RGBA, glow::UNSIGNED_BYTE, glow::PixelUnpackData::Slice(Some(std::slice::from_raw_parts(i.px.as_ptr() as *const u8, i.px.len()))));
             self.gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_MIN_FILTER, glow::NEAREST as i32);
             self.gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_MAG_FILTER, glow::NEAREST as i32);
             self.gl.tex_parameter_i32(glow::TEXTURE_2D, glow::TEXTURE_WRAP_S, glow::CLAMP_TO_EDGE as i32);
@@ -707,9 +707,9 @@ impl Isle {
             let vbo = self.gl.create_buffer().ok()?;
             self.gl.bind_buffer(glow::ARRAY_BUFFER, Some(vbo));
             self.gl.buffer_data_u8_slice(glow::ARRAY_BUFFER, bytes(&m.v), glow::STATIC_DRAW);
-            self.gl.vertex_attrib_i_pointer(0, 4, glow::SHORT, 20, 0);
-            self.gl.vertex_attrib_i_pointer(1, 4, glow::BYTE, 20, 8);
-            self.gl.vertex_attrib_i_pointer(2, 4, glow::UNSIGNED_BYTE, 20, 12);
+            self.gl.vertex_attrib_pointer_i32(0, 4, glow::SHORT, 20, 0);
+            self.gl.vertex_attrib_pointer_i32(1, 4, glow::BYTE, 20, 8);
+            self.gl.vertex_attrib_pointer_i32(2, 4, glow::UNSIGNED_BYTE, 20, 12);
             self.gl.bind_buffer(glow::ELEMENT_ARRAY_BUFFER, Some(self.index));
             self.gl.bind_vertex_array(None);
             Some(Land { vao, quads: m.v.len() as u32 / 4 })
@@ -759,7 +759,7 @@ impl Isle {
             // The picture, sized to the asking.
             if self.size != (w, h) {
                 self.gl.bind_texture(glow::TEXTURE_2D, Some(self.colour));
-                self.gl.tex_image_2d(glow::TEXTURE_2D, 0, glow::RGBA8 as i32, w as i32, h as i32, 0, glow::RGBA, glow::UNSIGNED_BYTE, None);
+                self.gl.tex_image_2d(glow::TEXTURE_2D, 0, glow::RGBA8 as i32, w as i32, h as i32, 0, glow::RGBA, glow::UNSIGNED_BYTE, glow::PixelUnpackData::Slice(None));
                 self.gl.bind_renderbuffer(glow::RENDERBUFFER, Some(self.depth));
                 self.gl.renderbuffer_storage(glow::RENDERBUFFER, glow::DEPTH_COMPONENT24, w as i32, h as i32);
                 self.size = (w, h);
@@ -885,7 +885,7 @@ impl Isle {
 
             /* the picture comes home */
             let mut px = vec![0u8; (w * h * 4) as usize];
-            g.read_pixels_into_buffer(0, 0, w as i32, h as i32, glow::RGBA, glow::UNSIGNED_BYTE, &mut px);
+            g.read_pixels(0, 0, w as i32, h as i32, glow::RGBA, glow::UNSIGNED_BYTE, glow::PixelPackData::Slice(Some(&mut px)));
             for y in 0..h as usize / 2 {
                 let (top, bot) = (y * w as usize * 4, (h as usize - 1 - y) * w as usize * 4);
                 for k in 0..w as usize * 4 {
