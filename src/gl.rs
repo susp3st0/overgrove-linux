@@ -288,32 +288,15 @@ impl Progs {
                 link(gl, glow::VERTEX_SHADER, &vs_source(vs_body))?,
                 link(gl, glow::FRAGMENT_SHADER, &fs_source(fs_body))?,
             );
-            unsafe {
-                let prog = gl.create_program().expect("a program to hold the pass");
-                gl.attach_shader(prog, v);
-                gl.attach_shader(prog, f);
-                gl.link_program(prog);
-                if !gl.get_program_link_status(prog) {
-                    return Err(gl.get_program_info_log(prog));
-                }
-                gl.delete_shader(v);
-                gl.delete_shader(f);
-                if let Some(frame) = gl.get_uniform_block_index(prog, "Frame") {
-                    gl.uniform_block_binding(prog, frame, 0);
-                }
-                if let Some(obj) = gl.get_uniform_block_index(prog, "Obj") {
-                    gl.uniform_block_binding(prog, obj, 1);
-                }
-                for (name, unit) in [("tiles", 0), ("tex", 1), ("shadowMap", 2)] {
-                    if let Some(at) = gl.get_uniform_location(prog, name) {
-                        gl.uniform_1_i32(Some(&at), unit);
-                    }
-                }
-                Ok(prog)
-            }
+            finish(gl, v, f)
+        };
+        let shadow = {
+            let v = link(gl, glow::VERTEX_SHADER, &vs_source(VS_SHADOW_BODY))?;
+            let f = link(gl, glow::FRAGMENT_SHADER, PS_SHADOW_FULL)?;
+            finish(gl, v, f)
         };
         Ok(Progs {
-            shadow: pass(VS_SHADOW_BODY, &[])?,
+            shadow,
             block: pass(VS_MAIN_BODY, &[LIGHT, PS_BLOCK_BODY])?,
             skin: pass(VS_MAIN_BODY, &[LIGHT, PS_SKIN_BODY])?,
             water: pass(VS_MAIN_BODY, &[LIGHT, STRIP, PS_WATER_BODY])?,
