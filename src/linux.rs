@@ -9,6 +9,8 @@ use std::{collections::HashMap, num::NonZeroU32, sync::Arc, time::Instant};
 
 /* ---------- input, shaped like Windows' Input so the pages read both the same way ---------- */
 
+pub type Rgba = [f32; 4];
+
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Key {
     Tab(bool),
@@ -136,7 +138,8 @@ impl Paint {
     fn edge(&self, p: [f32; 2]) -> f32 {
         let (w, h) = self.engine.size();
         let (w, h) = (w as f32 / self.scale, h as f32 / self.scale);
-        (p[0].min(w - p[0]).min(p[1]).min(h - p[1]) / 1.0).clamp(-1.0, 1.0)
+        let d: f32 = p[0].min(w - p[0]).min(p[1]).min(h - p[1]);
+        (d / 1.0).clamp(-1.0, 1.0)
     }
     fn blend(&mut self, p: [f32; 2], c: Rgba, k: f32) {
         if k <= 0.0 {
@@ -434,12 +437,16 @@ impl Image {
     pub fn from_png(data: &[u8]) -> Option<Image> {
         let mut d = png::Decoder::new(std::io::Cursor::new(data));
         d.set_transformations(png::Transformations::normalize_to_color8());
+        d.set_limits(png::Limits { bytes: 32 << 20 });
         let mut r = d.read_info().ok()?;
-        let mut px = vec![0; r.output_buffer_size()];
-        let n = r.next_frame(&mut px).ok()?.0;
-        px.truncate(n);
-        let info = r.info().clone();
-        Some(Image { w: info.width, h: info.height, px })
+        let mut buf = vec![0; r.output_buffer_size()?];
+        let i = r.next_frame(&mut buf).ok()?;
+        let px = match i.color_type {
+            png::ColorType::Rgba => buf[..i.buffer_size()].to_vec(),
+            png::ColorType::Rgb => buf[..i.buffer_size()].chunks_exact(3).flat_map(|p| [p[0], p[1], p[2], 255]).collect(),
+            _ => return None,
+        };
+        Some(Image { w: i.width, h: i.height, px })
     }
 }
 
@@ -486,13 +493,21 @@ pub fn icon_path(n: &str) -> (&'static str, bool) {
 }
 
 /// The path's curves, flattened into segments.
+fn need(c: char) -> usize {
+    match c {
+        'M' | 'L' => 2,
+        'H' | 'V' => 1,
+        'C' => 6,
+        'A' => 7,
+        _ => 0,
+    }
+}
 pub fn outline(d: &str) -> Vec<([f32; 2], [f32; 2])> {
     let mut out = vec![];
     let mut at = [0.0f32; 2];
     let mut start = [0.0f32; 2];
     let mut cmd = ' ';
     let mut nums: Vec<f32> = vec![];
-    let mut need = |c: char| match c { 'M' | 'L' => 2, 'H' | 'V' => 1, 'C' => 6, 'A' => 7, _ => 0 };
     let mut flush = |cmd: char, nums: &[f32], at: &mut [f32; 2], start: &mut [f32; 2], out: &mut Vec<([f32; 2], [f32; 2])>| {
         if nums.len() < need(cmd) {
             return;
@@ -617,7 +632,7 @@ impl Script {
         let Some(s) = self.steps.pop_front() else { return };
         match s.split_once(' ').unwrap_or((&s, "")) {
             ("wait", t) => self.until = Instant::now() + std::time::Duration::from_secs_f32(t.parse().unwrap_or(1.0)),
-            ("shot", p) => shot(p.engine(), p.engine().size(), p),
+            ("shot", p) => shot(paint.engine(), paint.engine().size(), p),
             ("quit", _) => self.done = true,
             _ => {}
         }
@@ -736,28 +751,28 @@ impl winit::application::ApplicationHandler for Overgrove {
                 };
             }
             E::ModifiersChanged(m) => {
-                self.ctrl = m.control_key();
-                self.shift = m.shift_key();
+                self.ctrl = m.control_key;
+                self.shift = m.shift_key;
             }
             E::KeyboardInput { event, is_synthetic: _, .. } => {
-                use winit::keyboard::{Key, NamedKey};
+                use winit::keyboard::{Key as WKey, NamedKey};
                 if event.state == ElementState::Pressed {
                     match &event.logical_key {
-                        Key::Named(NamedKey::Tab) => self.input.keys.push(Key::Tab(self.shift)),
-                        Key::Named(NamedKey::Enter) => self.input.keys.push(if self.ctrl { Key::Second } else { Key::Enter }),
-                        Key::Named(NamedKey::Escape) => self.input.keys.push(Key::Escape),
-                        Key::Named(NamedKey::ArrowLeft) => self.input.keys.push(Key::Left),
-                        Key::Named(NamedKey::ArrowRight) => self.input.keys.push(Key::Right),
-                        Key::Named(NamedKey::ArrowUp) => self.input.keys.push(Key::Up),
-                        Key::Named(NamedKey::ArrowDown) => self.input.keys.push(Key::Down),
-                        Key::Named(NamedKey::Home) => self.input.keys.push(Key::Home),
-                        Key::Named(NamedKey::End) => self.input.keys.push(Key::End),
-                        Key::Named(NamedKey::Backspace) => self.input.keys.push(Key::Back),
-                        Key::Named(NamedKey::Delete) => self.input.keys.push(Key::Delete),
-                        Key::Named(NamedKey::Space) => self.input.keys.push(Key::Char(' ')),
-                        Key::Character(t) if self.ctrl && matches!(t.as_str(), "v" | "V") => self.input.keys.push(Key::Paste),
-                        Key::Character(t) if self.ctrl && matches!(t.as_str(), "k" | "K") => self.input.keys.push(Key::Find),
-                        Key::Character(t) if !self.ctrl => {
+                        WKey::Named(NamedKey::Tab) => self.input.keys.push(Key::Tab(self.shift)),
+                        WKey::Named(NamedKey::Enter) => self.input.keys.push(if self.ctrl { Key::Second } else { Key::Enter }),
+                        WKey::Named(NamedKey::Escape) => self.input.keys.push(Key::Escape),
+                        WKey::Named(NamedKey::ArrowLeft) => self.input.keys.push(Key::Left),
+                        WKey::Named(NamedKey::ArrowRight) => self.input.keys.push(Key::Right),
+                        WKey::Named(NamedKey::ArrowUp) => self.input.keys.push(Key::Up),
+                        WKey::Named(NamedKey::ArrowDown) => self.input.keys.push(Key::Down),
+                        WKey::Named(NamedKey::Home) => self.input.keys.push(Key::Home),
+                        WKey::Named(NamedKey::End) => self.input.keys.push(Key::End),
+                        WKey::Named(NamedKey::Backspace) => self.input.keys.push(Key::Back),
+                        WKey::Named(NamedKey::Delete) => self.input.keys.push(Key::Delete),
+                        WKey::Named(NamedKey::Space) => self.input.keys.push(Key::Char(' ')),
+                        WKey::Character(t) if self.ctrl && matches!(t.as_str(), "v" | "V") => self.input.keys.push(Key::Paste),
+                        WKey::Character(t) if self.ctrl && matches!(t.as_str(), "k" | "K") => self.input.keys.push(Key::Find),
+                        WKey::Character(t) if !self.ctrl => {
                             for c in t.chars().filter(|c| !c.is_control()) {
                                 self.input.keys.push(Key::Char(c));
                             }
