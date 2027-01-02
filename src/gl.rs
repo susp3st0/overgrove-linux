@@ -247,19 +247,19 @@ fn fs_source(body: &[&str]) -> String {
     glued(&[&["#version 330 core\n", SAMPLERS, FRAME, OBJ, COMMON][..], body])
 }
 
-//! One compiled pass; draw calls pick one by name.
+/// One compiled pass; draw calls pick one by name.
 pub struct Progs {
-    pub shadow: u32,
-    pub block: u32,
-    pub skin: u32,
-    pub water: u32,
-    pub portal: u32,
-    pub cloud: u32,
-    pub card: u32,
+    pub shadow: glow::NativeProgram,
+    pub block: glow::NativeProgram,
+    pub skin: glow::NativeProgram,
+    pub water: glow::NativeProgram,
+    pub portal: glow::NativeProgram,
+    pub cloud: glow::NativeProgram,
+    pub card: glow::NativeProgram,
 }
 
 impl Progs {
-    pub fn pick(&self, name: &str) -> u32 {
+    pub fn pick(&self, name: &str) -> glow::NativeProgram {
         match name {
             "shadow" => self.shadow,
             "block" => self.block,
