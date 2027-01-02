@@ -68,7 +68,7 @@ centroid out vec2 uv;
 out vec3 w;
 out vec3 n;
 out vec2 l;
-out flat uint layer;
+flat out uint layer;
 void main() {
     vec3 v = vec3(p.xyz) / 256.0;
     if (ring.z > 0.5) v = place(v, vec3(c.xyz) * 0.5);
@@ -87,7 +87,7 @@ void main() {
 const VS_SHADOW_BODY: &str = r#"
 out vec4 pos;
 out vec2 uv;
-out flat uint layer;
+flat out uint layer;
 void main() {
     vec3 v = vec3(p.xyz) / 256.0;
     if (ring.z > 0.5) v = place(v, vec3(c.xyz) * 0.5);
@@ -103,7 +103,7 @@ const PS_SHADOW_FULL: &str = r#"
 #version 330 core
 uniform sampler2DArray tiles;
 in vec2 uv;
-in flat uint layer;
+flat in uint layer;
 void main() { if (texture(tiles, vec3(uv, float(layer))).a < 0.5) discard; }
 "#;
 
@@ -119,7 +119,7 @@ centroid in vec2 uv;
 in vec3 w;
 in vec3 n;
 in vec2 l;
-in flat uint layer;
+flat in uint layer;
 out vec4 colour;
 "#;
 
