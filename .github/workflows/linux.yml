@@ -28,6 +28,11 @@ jobs:
       - run: |
           set -o pipefail
           cargo build --release 2>&1 | tee build.log
+      # The island's translated shaders must link on real GL, even headless.
+      - run: |
+          set -o pipefail
+          sudo apt-get install -y libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri
+          cargo test --locked 2>&1 | tee test.log
       - name: Keep the lockfile, so Windows' own locked build finds the same crates
         run: |
           git config user.name "overgrove-ci"
