@@ -31,7 +31,7 @@ jobs:
       # The island's translated shaders must link on real GL, even headless.
       - run: |
           set -o pipefail
-          sudo apt-get install -y libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri
+          sudo apt-get install -y libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri || echo "::error::apt failed"
           cargo test --locked 2>&1 | tee test.log || {
             {
               echo '=== glutin 0.32 signatures, as written ==='
@@ -45,7 +45,8 @@ jobs:
             } >> test.log 2>&1
             BR="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
             S="$(gh api "repos/$REPO/contents/test.log?ref=$BR" --jq .sha 2>/dev/null || true)"
-            gh api --method PUT "repos/$REPO/contents/test.log" -f message="What the shaders said" -f branch="$BR" -f content="$(base64 -w0 test.log)" ${S:+-F sha="$S"} >/dev/null || true
+            echo "::error::uploading test.log to $BR (sha ${S:-none}, size $(wc -c < test.log))"
+            gh api --method PUT "repos/$REPO/contents/test.log" -f message="What the shaders said" -f branch="$BR" -f content="$(base64 -w0 test.log)" ${S:+-F sha="$S"} || echo "::error::upload failed: $?"
             exit 1
           }
         env:
