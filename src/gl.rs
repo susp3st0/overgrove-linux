@@ -311,6 +311,33 @@ impl Progs {
     }
 }
 
+/// Binds two compiled stages into one pass, with the blocks and samplers in their places.
+fn finish(gl: &glow::Context, v: glow::NativeShader, f: glow::NativeShader) -> Result<glow::NativeProgram, String> {
+    unsafe {
+        let prog = gl.create_program().expect("a program to hold the pass");
+        gl.attach_shader(prog, v);
+        gl.attach_shader(prog, f);
+        gl.link_program(prog);
+        if !gl.get_program_link_status(prog) {
+            return Err(gl.get_program_info_log(prog));
+        }
+        gl.delete_shader(v);
+        gl.delete_shader(f);
+        if let Some(frame) = gl.get_uniform_block_index(prog, "Frame") {
+            gl.uniform_block_binding(prog, frame, 0);
+        }
+        if let Some(obj) = gl.get_uniform_block_index(prog, "Obj") {
+            gl.uniform_block_binding(prog, obj, 1);
+        }
+        for (name, unit) in [("tiles", 0), ("tex", 1), ("shadowMap", 2)] {
+            if let Some(at) = gl.get_uniform_location(prog, name) {
+                gl.uniform_1_i32(Some(&at), unit);
+            }
+        }
+        Ok(prog)
+    }
+}
+
 /// The sky has no vertex input of its own, so it is linked on its own.
 pub fn compile_sky(gl: &glow::Context) -> Result<glow::NativeProgram, String> {
     let v = link(gl, glow::VERTEX_SHADER, &glued(&["#version 330 core\n", FRAME, OBJ, VS_SKY_BODY]))?;
