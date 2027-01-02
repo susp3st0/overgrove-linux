@@ -357,9 +357,6 @@ fn link(gl: &glow::Context, kind: u32, src: &str) -> Result<glow::NativeShader, 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use glutin::context::{ContextAttributesBuilder, GlConfig};
-    use glutin::display::{Display, DisplayApiPreference};
-    use glutin::prelude::*;
 
     #[test]
     fn every_pass_links() {
@@ -373,7 +370,10 @@ mod tests {
         // EGL on its own, with no window behind it: the island's shaders still answer.
         let display = unsafe {
             Display::new(
-                raw_window_handle::RawDisplayHandle::Xlib(raw_window_handle::XlibDisplayHandle::new()),
+                raw_window_handle::RawDisplayHandle::Xlib(raw_window_handle::XlibDisplayHandle::new(
+                    std::ptr::null_mut(),
+                    0,
+                )),
                 DisplayApiPreference::Egl,
             )
         }
