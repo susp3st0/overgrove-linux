@@ -23,8 +23,7 @@ winit = "0.30"
 fontdue = "0.7.2"
 # The island's renderer: the same shaders Windows compiles, spoken in GLSL.
 glow = "0.16"
-glutin = "0.14"
-glutin-winit = "0.5"
+glutin = "0.32"
 
 [target.'cfg(windows)'.dependencies]
 # The interface is Windows' own; the engine above it runs everywhere.
