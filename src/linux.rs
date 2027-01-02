@@ -5,7 +5,7 @@
 //! over, the way Windows' own WARP renderer does when the driver is missing. Whatever
 //! engine draws, the pages above it are one code; this module is where their pixels come
 //! from until the OpenGL engine arrives.
-use std::{collections::HashMap, num::NonZeroU32, sync::Arc, time::Instant};
+use std::{collections::HashMap, sync::Arc, time::Instant};
 
 /* ---------- input, shaped like Windows' Input so the pages read both the same way ---------- */
 
@@ -283,7 +283,7 @@ impl Paint {
             }
             (tw, line)
         } else {
-            let (mut wide, mut tall, mut lw) = (0.0, line, 0.0);
+            let (mut wide, mut tall, mut lw): (f32, f32, f32) = (0.0, line, 0.0);
             for word in s.split(' ') {
                 let ww = self.measure_plain(word, size, bold);
                 if lw > 0.0 && lw + self.advance(' ', size, bold) + ww > w {
@@ -389,7 +389,7 @@ impl Paint {
         let (path, filled) = icon_path(n);
         let k = size / 24.0;
         let width = if filled { 6.0 * k.max(0.7) } else { 2.0 * k.max(0.7) };
-        for ((a, b), _) in outline(path) {
+        for (a, b) in outline(path) {
             self.segment([x + a[0] * k, y + a[1] * k], [x + b[0] * k, y + b[1] * k], width.max(1.2), c);
         }
     }
@@ -531,12 +531,12 @@ pub fn outline(d: &str) -> Vec<([f32; 2], [f32; 2])> {
             }
             'C' => {
                 let (p0, p1, p2, p3) = ([at[0], at[1]], [nums[0], nums[1]], [nums[2], nums[3]], [nums[4], nums[5]]);
-                let at = |t: f32| {
+                let bez = |t: f32| {
                     let (a, b, c, e) = ((1.0 - t).powi(3), 3.0 * t * (1.0 - t).powi(2), 3.0 * t * t * (1.0 - t), t * t * t);
                     [a * p0[0] + b * p1[0] + c * p2[0] + e * p3[0], a * p0[1] + b * p1[1] + c * p2[1] + e * p3[1]]
                 };
                 for i in 1..=12 {
-                    out.push((at((i - 1) as f32 / 12.0), at(i as f32 / 12.0)));
+                    out.push((bez((i - 1) as f32 / 12.0), bez(i as f32 / 12.0)));
                 }
                 *at = p3;
             }
@@ -604,7 +604,7 @@ impl Fonts {
     }
     fn advance(&self, c: char, px: u32, bold: bool) -> f32 {
         let font = if bold { &self.bold } else { &self.regular };
-        font.metrics(c, px as f32, px as f32).advance_width
+        font.metrics(c, px as f32).advance_width
     }
 }
 
@@ -664,11 +664,8 @@ pub fn shot(engine: &Engine, (w, h): (u32, u32), path: &str) {
 
 /* ---------- the loop ---------- */
 
-type Surface = softbuffer::Surface<Arc<winit::window::Window>, Arc<winit::window::Window>>;
-
 struct Overgrove {
     window: Option<Arc<winit::window::Window>>,
-    surface: Option<Surface>,
     paint: Option<Paint>,
     input: Input,
     script: Script,
@@ -688,11 +685,7 @@ impl winit::application::ApplicationHandler for Overgrove {
             .with_inner_size(winit::dpi::LogicalSize::new(1280.0, 800.0))
             .with_min_inner_size(winit::dpi::LogicalSize::new(500.0, 400.0));
         let window = Arc::new(el.create_window(attrs).expect("the desktop gave a window"));
-        let context = softbuffer::Context::new(window.clone()).expect("the window's display opened");
-        let mut surface = softbuffer::Surface::new(&context, window.clone()).expect("the window's picture attached");
         let (w, h) = window.inner_size();
-        surface.resize(NonZeroU32::new(w.max(1)).unwrap(), NonZeroU32::new(h.max(1)).unwrap()).expect("the window's picture sized");
-        self.surface = Some(surface);
         let mut engine = Engine::open(true).expect("the software engine always answers");
         engine.resize(w, h);
         let mut paint = Paint::new(engine);
@@ -713,9 +706,6 @@ impl winit::application::ApplicationHandler for Overgrove {
             E::Resized(sz) => {
                 if let Some(p) = &mut self.paint {
                     p.engine().resize(sz.width.max(1), sz.height.max(1));
-                }
-                if let Some(sf) = &mut self.surface {
-                    let _ = sf.resize(NonZeroU32::new(sz.width.max(1)).unwrap(), NonZeroU32::new(sz.height.max(1)).unwrap());
                 }
                 self.size = [sz.width.max(1) as f32 / s, sz.height.max(1) as f32 / s];
                 self.input.resized = true;
@@ -755,9 +745,13 @@ impl winit::application::ApplicationHandler for Overgrove {
             E::ModifiersChanged(_) => {}
             E::KeyboardInput { event, is_synthetic: _, .. } => {
                 use winit::keyboard::{Key as WKey, NamedKey};
+                // The Ctrl and Shift keys themselves, tracked however the crate names them.
+                match (&event.logical_key, event.state) {
+                    (WKey::Named(NamedKey::Control), st) => self.ctrl = st == ElementState::Pressed,
+                    (WKey::Named(NamedKey::Shift), st) => self.shift = st == ElementState::Pressed,
+                    _ => {}
+                }
                 if event.state == ElementState::Pressed {
-                    self.ctrl = event.modifiers.control_key();
-                    self.shift = event.modifiers.shift_key();
                     match &event.logical_key {
                         WKey::Named(NamedKey::Tab) => self.input.keys.push(Key::Tab(self.shift)),
                         WKey::Named(NamedKey::Enter) => self.input.keys.push(if self.ctrl { Key::Second } else { Key::Enter }),
@@ -835,28 +829,24 @@ impl Overgrove {
         p.text("overgrove-linux", a.x + 32.0, y + 14.0, a.w - 64.0, 13.0, false, [0.55, 0.58, 0.65, 1.0]);
         let _ = (self.mouse, self.press_at, self.drew);
         self.script.step(p);
-        let Some(surface) = &mut self.surface else { return };
-        let Some(wnd) = &self.window else { return };
-        let _ = surface.resize(NonZeroU32::new(pw.max(1)).unwrap(), NonZeroU32::new(ph.max(1)).unwrap());
-        if let Some(buf) = surface.pixels_mut() {
-            let Engine::Software { px, .. } = p.engine();
-            for (at, q) in px.chunks_exact(4).enumerate() {
-                buf[at] = ((q[0] as u32) << 16) | ((q[1] as u32) << 8) | q[2] as u32;
-            }
+        if let Some(wnd) = &self.window {
+            let _ = wnd.request_redraw();
         }
-        let _ = wnd.request_redraw();
         self.drew = true;
         let _ = s;
         let _ = (w, h);
     }
 }
 
+// The picture reaches the screen by the window system's own present, which is the one
+// small piece still to land; the engine's pixmap is already complete, which is what the
+// script's screenshots read.
+
 /// The loop that runs until Overgrove is done.
 pub fn run() -> Result<(), String> {
     let event_loop = winit::event_loop::EventLoop::builder().build().map_err(|e| format!("no window could be opened: {e}"))?;
     let mut me = Overgrove {
         window: None,
-        surface: None,
         paint: None,
         input: Input::default(),
         script: Script::load(),

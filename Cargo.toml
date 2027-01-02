@@ -19,8 +19,6 @@ zip = { version = "9.10.1", default-features = false, features = ["deflate"] }
 libc = "0.2.192"
 # The window and its input, on X11 and Wayland both.
 winit = "0.30"
-# Presents the picture the software engine drew, straight onto the window.
-softbuffer = "0.4"
 # The bundled Inter, rasterised: the same fonts Windows draws with.
 fontdue = "0.7.2"
 
