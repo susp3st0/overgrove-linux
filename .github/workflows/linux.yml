@@ -46,13 +46,12 @@ jobs:
           MSG="$(tail -n 12 run.log | head -c 2500)"
           echo "::error::${MSG//$'\n'/%0A}"
           test -f overgrove.png && test $(wc -c < overgrove.png) -gt 20000 || {
-            git config user.name "overgrove-ci"
-            git config user.email "ci@overgrove.local"
-            git add run.log
-            git commit -m "What the window said"
-            git push origin "HEAD:${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" || true
+            gh api --method PUT "repos/$REPO/contents/run.log" -f message="What the window said" -f branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" -f content="$(base64 -w0 run.log)" >/dev/null || true
             exit 1
           }
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
