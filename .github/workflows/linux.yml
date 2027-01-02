@@ -107,6 +107,8 @@ jobs:
             if [ -f "$f" ]; then echo "=== $f ==="; tail -n 40 "$f"; fi
           done | head -c 3000)"
           echo "::error::${MSG//$'\n'/%0A}"
+          MSG="$(tail -n 90 test.log 2>/dev/null | head -c 2800)"
+          echo "::error::the shaders' words: ${MSG//$'\n'/%0A}"
       - name: The errors, one by one (1)
         if: failure()
         run: |
