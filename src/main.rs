@@ -3,6 +3,8 @@
 // The interface's Windows-only parts stay behind cfg(windows) until their Linux halves arrive.
 #[cfg(not(windows))]
 mod linux;
+#[cfg(not(windows))]
+mod gl;
 #[cfg(windows)]
 mod access;
 #[cfg(windows)]

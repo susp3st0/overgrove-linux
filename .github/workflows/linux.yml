@@ -28,6 +28,33 @@ jobs:
       - run: |
           set -o pipefail
           cargo build --release 2>&1 | tee build.log
+      # The island's translated shaders must link on real GL, even headless.
+      - run: |
+          set -o pipefail
+          sudo apt-get update -qq || echo "::error::apt update failed"
+          sudo apt-get install -y xvfb libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri || echo "::error::apt install failed: $(sudo apt-get install -y xvfb libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri 2>&1 | tail -c 500)"
+          xvfb-run -a cargo test 2>&1 | tee test.log || {
+            set +e
+            {
+              echo '=== glutin 0.32 signatures, as written ==='
+              D=$(ls -d ~/.cargo/registry/src/*/glutin-0.32.3/src 2>/dev/null)
+              grep -n -A6 "fn find_configs\|fn create_context\|fn create_pbuffer_surface\|fn create_window_surface\|fn create_pixmap_surface\|fn get_proc_address" "$D/display.rs" 2>/dev/null | head -60
+              echo '=== how the EGL backend reads the display handle ==='
+              grep -n -B2 -A12 "fn new(" "$D/backends/egl/display.rs" 2>/dev/null | head -80
+              grep -n "RawDisplayHandle\|native_display\|DEFAULT_DISPLAY\|Wayland\|Xlib\|Xcb" "$D/backends/egl/display.rs" 2>/dev/null | head -40
+              echo '=== pbuffer build, in full ==='
+              sed -n '165,200p' "$D/surface.rs" 2>/dev/null
+            } >> test.log 2>&1
+            BR="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+            S="$(gh api "repos/$REPO/contents/test.log?ref=$BR" --jq .sha 2>/dev/null || true)"
+            echo "::error::uploading test.log to $BR (sha ${S:-none}, size $(wc -c < test.log))"
+            gh api --method PUT "repos/$REPO/contents/test.log" -f message="What the shaders said" -f branch="$BR" -f content="$(base64 -w0 test.log)" ${S:+-F sha="$S"} || echo "::error::upload failed: $?"
+            exit 1
+          }
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          GALLIUM_DRIVER: llvmpipe
       - name: Keep the lockfile, so Windows' own locked build finds the same crates
         run: |
           git config user.name "overgrove-ci"
@@ -47,7 +74,9 @@ jobs:
           echo "::error::${MSG//$'\n'/%0A}"
           ls -la overgrove.png run.log 2>/dev/null || true
           test -f overgrove.png && test $(wc -c < overgrove.png) -gt 2000 || {
-            gh api --method PUT "repos/$REPO/contents/run.log" -f message="What the window said" -f branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" -f content="$(base64 -w0 run.log; printf 'PNG: '; ls -la overgrove.png 2>/dev/null || echo none)" >/dev/null || true
+            BR="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+            S="$(gh api "repos/$REPO/contents/run.log?ref=$BR" --jq .sha 2>/dev/null || true)"
+            gh api --method PUT "repos/$REPO/contents/run.log" -f message="What the window said" -f branch="$BR" -f content="$(base64 -w0 run.log; printf 'PNG: '; ls -la overgrove.png 2>/dev/null || echo none)" ${S:+-F sha="$S"} >/dev/null || true
             exit 1
           }
         env:
@@ -71,15 +100,17 @@ jobs:
         run: |
           {
             echo '```'
-            for f in core-test.log build.log; do
+            for f in core-test.log build.log test.log run.log; do
               if [ -f "$f" ]; then echo "=== $f ==="; tail -n 60 "$f"; fi
             done
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          MSG="$(for f in core-test.log build.log; do
+          MSG="$(for f in core-test.log build.log test.log run.log; do
             if [ -f "$f" ]; then echo "=== $f ==="; tail -n 40 "$f"; fi
           done | head -c 3000)"
           echo "::error::${MSG//$'\n'/%0A}"
+          MSG="$(grep -n -A8 -E 'error\[|panicked at|test result: FAILED|failures:|assertion' test.log 2>/dev/null | tail -n 44 | head -c 2800)"
+          echo "::error::the shaders' words: ${MSG//$'\n'/%0A}"
       - name: The errors, one by one (1)
         if: failure()
         run: |

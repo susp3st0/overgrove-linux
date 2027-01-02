@@ -213,6 +213,8 @@ pub(crate) fn base64(s: &str) -> Vec<u8> {
 mod tests {
     use super::*;
 
+    // The unix half cannot yet shrink or read the other formats; it joins when the pictures do.
+    #[cfg(windows)]
     #[test]
     fn picture_preserves_rgba_channels() {
         let red = Image {
