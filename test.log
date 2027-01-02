@@ -1,19 +1,19 @@
  Downloading crates ...
-  Downloaded glutin_glx_sys v0.6.1
   Downloaded gl_generator v0.14.0
+  Downloaded glutin_glx_sys v0.6.1
   Downloaded glutin_egl_sys v0.7.1
   Downloaded xml-rs v0.8.29
   Downloaded glutin v0.32.3
   Downloaded khronos_api v3.1.0
    Compiling cfg-if v1.0.5
    Compiling proc-macro2 v1.0.112
-   Compiling quote v1.0.47
    Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
    Compiling log v0.4.35
    Compiling pkg-config v0.3.34
    Compiling bitflags v2.13.2
-   Compiling shlex v2.0.1
    Compiling find-msvc-tools v0.1.18
+   Compiling shlex v2.0.1
    Compiling libc v0.2.192
    Compiling cc v1.15.0
    Compiling once_cell v1.21.4
@@ -25,12 +25,12 @@
    Compiling wayland-sys v0.31.11
    Compiling memchr v2.8.4
    Compiling wayland-backend v0.3.17
+   Compiling scoped-tls v1.0.1
    Compiling smallvec v1.16.8
    Compiling downcast-rs v1.2.1
-   Compiling scoped-tls v1.0.1
    Compiling quick-xml v0.41.0
-   Compiling khronos_api v3.1.0
    Compiling wayland-client v0.31.15
+   Compiling khronos_api v3.1.0
    Compiling vcpkg v0.2.15
    Compiling simd-adler32 v0.3.10
    Compiling wayland-scanner v0.31.11
@@ -40,106 +40,105 @@
    Compiling crc32fast v1.5.6
    Compiling getrandom v0.4.4
    Compiling hybrid-array v0.4.16
-   Compiling zeroize_derive v1.5.0
    Compiling gl_generator v0.14.0
+   Compiling zeroize_derive v1.5.0
    Compiling syn v3.0.10
-   Compiling rustversion v1.0.23
-   Compiling rustix v0.38.44
    Compiling thiserror v1.0.69
    Compiling adler2 v2.0.1
+   Compiling rustversion v1.0.23
+   Compiling rustix v0.38.44
    Compiling zeroize v1.9.2
    Compiling thiserror-impl v1.0.69
    Compiling zerocopy v0.8.66
+   Compiling version_check v0.9.5
    Compiling cfg_aliases v0.2.2
    Compiling linux-raw-sys v0.4.15
-   Compiling version_check v0.9.5
    Compiling ahash v0.8.17
    Compiling wayland-protocols v0.32.13
    Compiling miniz_oxide v0.9.1
+   Compiling polling v3.12.0
    Compiling crypto-common v0.2.2
    Compiling block-buffer v0.12.3
-   Compiling polling v3.12.0
    Compiling x11-dl v2.21.0
-   Compiling httparse v1.10.1
-   Compiling const-oid v0.10.3
-   Compiling slab v0.4.12
-   Compiling serde_core v1.0.230
-   Compiling cpufeatures v0.3.2
    Compiling foreign-types-shared v0.1.1
    Compiling openssl v0.10.83
    Compiling itoa v1.0.19
    Compiling zlib-rs v0.6.10
-   Compiling foreign-types v0.3.2
+   Compiling const-oid v0.10.3
+   Compiling slab v0.4.12
+   Compiling serde_core v1.0.230
+   Compiling httparse v1.10.1
+   Compiling cpufeatures v0.3.2
+   Compiling calloop v0.13.0
    Compiling digest v0.11.3
+   Compiling foreign-types v0.3.2
    Compiling openssl-macros v0.1.2
    Compiling constant_time_eq v0.6.2
-   Compiling calloop v0.13.0
-   Compiling smithay-client-toolkit v0.19.2
-   Compiling base64ct v1.8.3
-   Compiling native-tls v0.2.18
-   Compiling zmij v1.0.23
-   Compiling xkeysym v0.2.1
-   Compiling arrayref v0.3.9
    Compiling cursor-icon v1.2.0
    Compiling ttf-parser v0.25.1
    Compiling flate2 v1.1.11
    Compiling strict-num v0.1.1
    Compiling xcursor v0.3.12
-   Compiling bytes v1.12.2
+   Compiling arrayref v0.3.9
    Compiling bytemuck v1.25.2
-   Compiling tiny-skia-path v0.11.4
+   Compiling smithay-client-toolkit v0.19.2
+   Compiling base64ct v1.8.3
+   Compiling bytes v1.12.2
+   Compiling xkeysym v0.2.1
+   Compiling native-tls v0.2.18
+   Compiling zmij v1.0.23
+   Compiling pem-rfc7468 v1.0.0
    Compiling http v1.6.0
-   Compiling owned_ttf_parser v0.25.3
+   Compiling tiny-skia-path v0.11.4
    Compiling wayland-cursor v0.31.14
+   Compiling owned_ttf_parser v0.25.3
    Compiling wayland-csd-frame v0.3.0
    Compiling wayland-protocols-wlr v0.3.12
-   Compiling pem-rfc7468 v1.0.0
    Compiling calloop-wayland-source v0.3.0
    Compiling rustls-pki-types v1.16.0
-   Compiling glutin_egl_sys v0.7.1
    Compiling glutin_glx_sys v0.6.1
+   Compiling glutin_egl_sys v0.7.1
    Compiling memmap2 v0.9.12
-   Compiling ab_glyph_rasterizer v0.1.10
-   Compiling arrayvec v0.7.9
    Compiling base64 v0.23.1
-   Compiling percent-encoding v2.3.2
-   Compiling openssl-probe v0.2.2
    Compiling equivalent v1.0.3
    Compiling serde_json v1.0.157
-   Compiling serde v1.0.230
+   Compiling percent-encoding v2.3.2
+   Compiling openssl-probe v0.2.2
    Compiling hashbrown v0.17.2
    Compiling bumpalo v3.20.4
+   Compiling serde v1.0.230
+   Compiling ab_glyph_rasterizer v0.1.10
+   Compiling arrayvec v0.7.9
+   Compiling ab_glyph v0.2.33
+   Compiling tiny-skia v0.11.4
+   Compiling indexmap v2.15.0
    Compiling zopfli v0.8.4
    Compiling ureq-proto v0.7.3
-   Compiling indexmap v2.15.0
-   Compiling tiny-skia v0.11.4
-   Compiling ab_glyph v0.2.33
    Compiling webpki-root-certs v1.0.12
    Compiling der v0.8.3
    Compiling serde_derive v1.0.230
    Compiling winit v0.30.13
    Compiling glutin v0.32.3
    Compiling gethostname v1.1.0
-   Compiling tracing-core v0.1.37
-   Compiling x11rb-protocol v0.13.2
    Compiling utf8-zero v0.8.1
    Compiling typed-path v0.13.0
    Compiling pin-project-lite v0.2.19
    Compiling as-raw-xcb-connection v1.0.1
    Compiling raw-window-handle v0.6.2
+   Compiling tracing-core v0.1.37
+   Compiling x11rb-protocol v0.13.2
    Compiling tracing v0.1.45
-   Compiling ureq v3.6.1
    Compiling zip v9.10.1
+   Compiling ureq v3.6.1
    Compiling sctk-adwaita v0.10.1
    Compiling sha1 v0.11.0
    Compiling sha2 v0.11.3
-   Compiling hashbrown v0.13.2
    Compiling xkbcommon-dl v0.4.2
+   Compiling hashbrown v0.13.2
    Compiling wayland-protocols-plasma v0.3.12
    Compiling md-5 v0.11.0
    Compiling miniz_oxide v0.8.9
    Compiling fdeflate v0.3.7
-   Compiling smol_str v0.2.2
    Compiling overgrove v0.2.2 (/home/runner/work/overgrove-linux/overgrove-linux)
 warning: unused import: `std::env`
  --> build.rs:2:5
@@ -149,9 +148,10 @@ warning: unused import: `std::env`
   |
   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
-   Compiling ttf-parser v0.15.2
 warning: `overgrove` (build script) generated 1 warning
    Compiling dpi v0.1.2
+   Compiling ttf-parser v0.15.2
+   Compiling smol_str v0.2.2
    Compiling png v0.18.1
    Compiling fontdue v0.7.3
    Compiling overgrove-core v0.1.0 (/home/runner/work/overgrove-linux/overgrove-linux/core)
@@ -303,3 +303,83 @@ Some errors have detailed explanations: E0061, E0432, E0599, E0782.
 For more information about an error, try `rustc --explain E0061`.
 warning: `overgrove` (bin "overgrove" test) generated 3 warnings
 error: could not compile `overgrove` (bin "overgrove" test) due to 5 previous errors; 3 warnings emitted
+=== glutin 0.32 signatures, as written ===
+--- /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/glutin-0.32.3/src/display.rs
+178:pub enum Display {
+196:impl Display {
+260:impl GlDisplay for Display {
+408:impl AsRawDisplay for Display {
+414:impl Sealed for Display {}
+417:pub enum DisplayApiPreference {
+503:impl fmt::Debug for DisplayApiPreference {
+531:    pub struct DisplayFeatures: u32 {
+576:pub enum RawDisplay {
+--- /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/glutin-0.32.3/src/context.rs
+136:pub struct ContextAttributesBuilder {
+140:impl ContextAttributesBuilder {
+142:    pub fn new() -> Self {
+152:    pub fn with_debug(mut self, debug: bool) -> Self {
+167:    pub fn with_sharing(mut self, context: &impl AsRawContext) -> Self {
+178:    pub fn with_robustness(mut self, robustness: Robustness) -> Self {
+187:    pub fn with_release_behavior(mut self, release_behavior: ReleaseBehavior) -> Self {
+199:    pub fn with_profile(mut self, profile: GlProfile) -> Self {
+207:    pub fn with_context_api(mut self, api: ContextApi) -> Self {
+225:    pub fn with_priority(mut self, priority: Priority) -> Self {
+238:    pub fn build(mut self, raw_window_handle: Option<RawWindowHandle>) -> ContextAttributes {
+246:pub struct ContextAttributes {
+268:pub enum Robustness {
+296:pub enum GlProfile {
+309:pub enum ContextApi {
+326:impl ContextApi {
+336:impl Default for ContextApi {
+344:pub struct Version {
+351:impl Version {
+360:pub enum ReleaseBehavior {
+391:pub enum NotCurrentContext {
+409:impl NotCurrentGlContext for NotCurrentContext {
+469:impl GlContext for NotCurrentContext {
+479:impl GetGlConfig for NotCurrentContext {
+487:impl GetGlDisplay for NotCurrentContext {
+495:impl AsRawContext for NotCurrentContext {
+501:impl Sealed for NotCurrentContext {}
+520:pub enum PossiblyCurrentContext {
+538:impl PossiblyCurrentGlContext for PossiblyCurrentContext {
+597:impl GlContext for PossiblyCurrentContext {
+607:impl GetGlConfig for PossiblyCurrentContext {
+615:impl GetGlDisplay for PossiblyCurrentContext {
+623:impl AsRawContext for PossiblyCurrentContext {
+629:impl Sealed for PossiblyCurrentContext {}
+633:pub enum RawContext {
+653:pub enum Priority {
+--- /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/glutin-0.32.3/src/surface.rs
+112:pub struct SurfaceAttributesBuilder<T: SurfaceTypeTrait + Default> {
+118:    pub fn new() -> Self {
+129:    pub fn with_srgb(mut self, srgb: Option<bool>) -> Self {
+135:impl SurfaceAttributesBuilder<WindowSurface> {
+146:    pub fn with_single_buffer(mut self, single_buffer: bool) -> Self {
+152:    pub fn build(
+165:impl SurfaceAttributesBuilder<PbufferSurface> {
+167:    pub fn with_largest_pbuffer(mut self, largest_pbuffer: bool) -> Self {
+174:    pub fn with_single_buffer(mut self, single_buffer: bool) -> Self {
+180:    pub fn build(
+191:impl SurfaceAttributesBuilder<PixmapSurface> {
+193:    pub fn build(mut self, native_pixmap: NativePixmap) -> SurfaceAttributes<PixmapSurface> {
+201:pub struct SurfaceAttributes<T: SurfaceTypeTrait> {
+214:pub struct WindowSurface;
+216:impl SurfaceTypeTrait for WindowSurface {
+222:impl ResizeableSurface for WindowSurface {}
+224:impl Sealed for WindowSurface {}
+228:pub struct PbufferSurface;
+230:impl SurfaceTypeTrait for PbufferSurface {
+236:impl Sealed for PbufferSurface {}
+240:pub struct PixmapSurface;
+242:impl SurfaceTypeTrait for PixmapSurface {
+248:impl Sealed for PixmapSurface {}
+252:pub enum SurfaceType {
+278:pub enum Surface<T: SurfaceTypeTrait> {
+488:pub enum SwapInterval {
+500:pub enum NativePixmap {
+513:pub enum RawSurface {
+536:pub struct Rect {
+547:impl Rect {
+549:    pub fn new(x: i32, y: i32, width: i32, height: i32) -> Self {
