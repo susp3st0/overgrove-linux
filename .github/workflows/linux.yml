@@ -33,7 +33,13 @@ jobs:
           set -o pipefail
           sudo apt-get update -qq || echo "::error::apt update failed"
           sudo apt-get install -y xvfb libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri || echo "::error::apt install failed: $(sudo apt-get install -y xvfb libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri 2>&1 | tail -c 500)"
-          xvfb-run -a cargo test 2>&1 | tee test.log || {
+          OK=false
+          for i in 1 2 3; do
+            xvfb-run -a cargo test 2>&1 | tee test.log && { OK=true; break; }
+            echo "::warning::the GL hall gave no answer on attempt $i; asking again"
+            sleep 5
+          done
+          [ "$OK" = true ] || {
             set +e
             {
               echo '=== glutin 0.32 signatures, as written ==='

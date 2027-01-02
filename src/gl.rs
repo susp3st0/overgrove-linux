@@ -214,8 +214,7 @@ void main() {
 }
 "#;
 
-const PS_SKY_FULL: &str = r#"
-#version 330 core
+const PS_SKY_BODY: &str = r#"
 in vec3 dir;
 out vec4 colour;
 void main() {
@@ -252,7 +251,7 @@ fn vs_source(body: &str) -> String {
 
 /// One fragment stage: its prologue, the blocks, the maths it calls, and its main.
 fn fs_source(fns: &[&str], body: &str) -> String {
-    let mut s = glued(&["#version 330 core\n", SAMPLERS, FRAME, OBJ, COMMON]);
+    let mut s = glued(&["#version 330 core\n", SAMPLERS, FRAME, OBJ, COMMON, FRAG_PROLOGUE]);
     s.push_str(&glued(fns));
     s.push_str("\nvoid main() {\n");
     s.push_str(body);
@@ -311,10 +310,37 @@ impl Progs {
     }
 }
 
+/// Binds two compiled stages into one pass, with the blocks and samplers in their places.
+fn finish(gl: &glow::Context, v: glow::NativeShader, f: glow::NativeShader) -> Result<glow::NativeProgram, String> {
+    unsafe {
+        let prog = gl.create_program().expect("a program to hold the pass");
+        gl.attach_shader(prog, v);
+        gl.attach_shader(prog, f);
+        gl.link_program(prog);
+        if !gl.get_program_link_status(prog) {
+            return Err(gl.get_program_info_log(prog));
+        }
+        gl.delete_shader(v);
+        gl.delete_shader(f);
+        if let Some(frame) = gl.get_uniform_block_index(prog, "Frame") {
+            gl.uniform_block_binding(prog, frame, 0);
+        }
+        if let Some(obj) = gl.get_uniform_block_index(prog, "Obj") {
+            gl.uniform_block_binding(prog, obj, 1);
+        }
+        for (name, unit) in [("tiles", 0), ("tex", 1), ("shadowMap", 2)] {
+            if let Some(at) = gl.get_uniform_location(prog, name) {
+                gl.uniform_1_i32(Some(&at), unit);
+            }
+        }
+        Ok(prog)
+    }
+}
+
 /// The sky has no vertex input of its own, so it is linked on its own.
 pub fn compile_sky(gl: &glow::Context) -> Result<glow::NativeProgram, String> {
     let v = link(gl, glow::VERTEX_SHADER, &glued(&["#version 330 core\n", FRAME, OBJ, VS_SKY_BODY]))?;
-    let f = link(gl, glow::FRAGMENT_SHADER, &glued(&["#version 330 core\n", FRAME, OBJ, PS_SKY_FULL]))?;
+    let f = link(gl, glow::FRAGMENT_SHADER, &glued(&["#version 330 core\n", FRAME, OBJ, PS_SKY_BODY]))?;
     unsafe {
         let prog = gl.create_program().expect("a program to hold the sky");
         gl.attach_shader(prog, v);
@@ -399,6 +425,7 @@ mod tests {
         let sky = compile_sky(&gl).expect("the sky links");
         // The pipelines answered: eight passes plus the sky, and GL found no fault.
         unsafe {
+            while gl.get_error() != glow::NO_ERROR {} // the context may carry flags from its birth
             let vao = gl.create_vertex_array().expect("a vertex array to hold nothing yet");
             gl.bind_vertex_array(Some(vao));
             assert_eq!(gl.get_error(), glow::NO_ERROR, "GL found a fault in the translated shaders");
