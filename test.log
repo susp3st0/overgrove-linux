@@ -1,14 +1,14 @@
  Downloading crates ...
-  Downloaded gl_generator v0.14.0
   Downloaded glutin_glx_sys v0.6.1
-  Downloaded glutin_egl_sys v0.7.1
-  Downloaded xml-rs v0.8.29
   Downloaded glutin v0.32.3
+  Downloaded gl_generator v0.14.0
+  Downloaded xml-rs v0.8.29
+  Downloaded glutin_egl_sys v0.7.1
   Downloaded khronos_api v3.1.0
    Compiling cfg-if v1.0.5
    Compiling proc-macro2 v1.0.112
-   Compiling unicode-ident v1.0.27
    Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
    Compiling log v0.4.35
    Compiling pkg-config v0.3.34
    Compiling bitflags v2.13.2
@@ -35,110 +35,111 @@
    Compiling simd-adler32 v0.3.10
    Compiling wayland-scanner v0.31.11
    Compiling openssl-sys v0.9.119
-   Compiling typenum v1.20.1
-   Compiling xml-rs v0.8.29
-   Compiling crc32fast v1.5.6
    Compiling getrandom v0.4.4
-   Compiling hybrid-array v0.4.16
+   Compiling crc32fast v1.5.6
+   Compiling xml-rs v0.8.29
+   Compiling typenum v1.20.1
    Compiling gl_generator v0.14.0
-   Compiling zeroize_derive v1.5.0
    Compiling syn v3.0.10
-   Compiling thiserror v1.0.69
+   Compiling zeroize_derive v1.5.0
+   Compiling hybrid-array v0.4.16
    Compiling adler2 v2.0.1
-   Compiling rustversion v1.0.23
    Compiling rustix v0.38.44
+   Compiling thiserror v1.0.69
+   Compiling rustversion v1.0.23
    Compiling zeroize v1.9.2
    Compiling thiserror-impl v1.0.69
-   Compiling zerocopy v0.8.66
    Compiling version_check v0.9.5
+   Compiling zerocopy v0.8.66
    Compiling cfg_aliases v0.2.2
    Compiling linux-raw-sys v0.4.15
-   Compiling ahash v0.8.17
    Compiling wayland-protocols v0.32.13
+   Compiling ahash v0.8.17
    Compiling miniz_oxide v0.9.1
-   Compiling polling v3.12.0
-   Compiling crypto-common v0.2.2
    Compiling block-buffer v0.12.3
+   Compiling crypto-common v0.2.2
+   Compiling polling v3.12.0
    Compiling x11-dl v2.21.0
+   Compiling cpufeatures v0.3.2
    Compiling foreign-types-shared v0.1.1
+   Compiling const-oid v0.10.3
+   Compiling slab v0.4.12
    Compiling openssl v0.10.83
    Compiling itoa v1.0.19
    Compiling zlib-rs v0.6.10
-   Compiling const-oid v0.10.3
-   Compiling slab v0.4.12
-   Compiling serde_core v1.0.230
    Compiling httparse v1.10.1
-   Compiling cpufeatures v0.3.2
-   Compiling calloop v0.13.0
+   Compiling serde_core v1.0.230
    Compiling digest v0.11.3
    Compiling foreign-types v0.3.2
-   Compiling openssl-macros v0.1.2
    Compiling constant_time_eq v0.6.2
-   Compiling cursor-icon v1.2.0
-   Compiling ttf-parser v0.25.1
-   Compiling flate2 v1.1.11
-   Compiling strict-num v0.1.1
+   Compiling openssl-macros v0.1.2
+   Compiling calloop v0.13.0
    Compiling xcursor v0.3.12
+   Compiling zmij v1.0.23
+   Compiling native-tls v0.2.18
+   Compiling flate2 v1.1.11
    Compiling arrayref v0.3.9
    Compiling bytemuck v1.25.2
    Compiling smithay-client-toolkit v0.19.2
-   Compiling base64ct v1.8.3
-   Compiling bytes v1.12.2
    Compiling xkeysym v0.2.1
-   Compiling native-tls v0.2.18
-   Compiling zmij v1.0.23
+   Compiling cursor-icon v1.2.0
+   Compiling ttf-parser v0.25.1
+   Compiling bytes v1.12.2
+   Compiling strict-num v0.1.1
+   Compiling base64ct v1.8.3
    Compiling pem-rfc7468 v1.0.0
    Compiling http v1.6.0
    Compiling tiny-skia-path v0.11.4
+   Compiling wayland-csd-frame v0.3.0
    Compiling wayland-cursor v0.31.14
    Compiling owned_ttf_parser v0.25.3
-   Compiling wayland-csd-frame v0.3.0
    Compiling wayland-protocols-wlr v0.3.12
    Compiling calloop-wayland-source v0.3.0
    Compiling rustls-pki-types v1.16.0
-   Compiling glutin_glx_sys v0.6.1
    Compiling glutin_egl_sys v0.7.1
+   Compiling glutin_glx_sys v0.6.1
    Compiling memmap2 v0.9.12
+   Compiling arrayvec v0.7.9
+   Compiling ab_glyph_rasterizer v0.1.10
    Compiling base64 v0.23.1
-   Compiling equivalent v1.0.3
-   Compiling serde_json v1.0.157
    Compiling percent-encoding v2.3.2
    Compiling openssl-probe v0.2.2
+   Compiling equivalent v1.0.3
+   Compiling serde_json v1.0.157
+   Compiling serde v1.0.230
    Compiling hashbrown v0.17.2
    Compiling bumpalo v3.20.4
-   Compiling serde v1.0.230
-   Compiling ab_glyph_rasterizer v0.1.10
-   Compiling arrayvec v0.7.9
+   Compiling ureq-proto v0.7.3
+   Compiling zopfli v0.8.4
+   Compiling indexmap v2.15.0
    Compiling ab_glyph v0.2.33
    Compiling tiny-skia v0.11.4
-   Compiling indexmap v2.15.0
-   Compiling zopfli v0.8.4
-   Compiling ureq-proto v0.7.3
    Compiling webpki-root-certs v1.0.12
    Compiling der v0.8.3
    Compiling serde_derive v1.0.230
-   Compiling winit v0.30.13
    Compiling glutin v0.32.3
+   Compiling winit v0.30.13
    Compiling gethostname v1.1.0
-   Compiling utf8-zero v0.8.1
-   Compiling typed-path v0.13.0
    Compiling pin-project-lite v0.2.19
    Compiling as-raw-xcb-connection v1.0.1
    Compiling raw-window-handle v0.6.2
+   Compiling utf8-zero v0.8.1
    Compiling tracing-core v0.1.37
+   Compiling typed-path v0.13.0
    Compiling x11rb-protocol v0.13.2
    Compiling tracing v0.1.45
-   Compiling zip v9.10.1
    Compiling ureq v3.6.1
+   Compiling zip v9.10.1
    Compiling sctk-adwaita v0.10.1
    Compiling sha1 v0.11.0
    Compiling sha2 v0.11.3
-   Compiling xkbcommon-dl v0.4.2
    Compiling hashbrown v0.13.2
+   Compiling xkbcommon-dl v0.4.2
    Compiling wayland-protocols-plasma v0.3.12
    Compiling md-5 v0.11.0
    Compiling miniz_oxide v0.8.9
    Compiling fdeflate v0.3.7
+   Compiling ttf-parser v0.15.2
    Compiling overgrove v0.2.2 (/home/runner/work/overgrove-linux/overgrove-linux)
 warning: unused import: `std::env`
  --> build.rs:2:5
@@ -149,9 +150,8 @@ warning: unused import: `std::env`
   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
 warning: `overgrove` (build script) generated 1 warning
-   Compiling dpi v0.1.2
-   Compiling ttf-parser v0.15.2
    Compiling smol_str v0.2.2
+   Compiling dpi v0.1.2
    Compiling png v0.18.1
    Compiling fontdue v0.7.3
    Compiling overgrove-core v0.1.0 (/home/runner/work/overgrove-linux/overgrove-linux/core)
@@ -207,69 +207,114 @@ help: a similar name exists in the module
 360 +     use glutin::context::{ContextAttributesBuilder, Config};
     |
 
-error[E0061]: this function takes 2 arguments but 1 argument was supplied
-   --> src/gl.rs:366:23
+error[E0433]: cannot find `EglDisplayHandle` in `raw_window_handle`
+   --> src/gl.rs:376:77
     |
-366 |         let display = Display::new(DisplayApiPreference::Egl).expect("EGL, even headless");
-    |                       ^^^^^^^^^^^^ ------------------------- argument #1 of type `RawDisplayHandle` is missing
+376 |                 raw_window_handle::RawDisplayHandle::Egl(raw_window_handle::EglDisplayHandle::new()),
+    |                                                                             ^^^^^^^^^^^^^^^^ could not find `EglDisplayHandle` in `raw_window_handle`
     |
-note: associated function defined here
-   --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/glutin-0.32.3/src/display.rs:210:19
+help: a struct with a similar name exists
     |
-196 | impl Display {
-...
-210 |     pub unsafe fn new(display: RawDisplayHandle, preference: DisplayApiPreference) -> Result<Self> {
-    |                   ^^^
-help: provide the argument
+376 -                 raw_window_handle::RawDisplayHandle::Egl(raw_window_handle::EglDisplayHandle::new()),
+376 +                 raw_window_handle::RawDisplayHandle::Egl(raw_window_handle::DisplayHandle::new()),
     |
-366 |         let display = Display::new(/* RawDisplayHandle */, DisplayApiPreference::Egl).expect("EGL, even headless");
-    |                                    +++++++++++++++++++++++
 
-error[E0782]: expected a type, found a trait
-   --> src/gl.rs:368:52
+warning: unused import: `ContextAttributesBuilder`
+   --> src/gl.rs:360:27
     |
-368 |         let ctx = unsafe { display.create_context(&GlConfig::default(), &attrs) }.expect("a headless GL context");
-    |                                                    ^^^^^^^^  ------- not an associated item of trait `GlConfig`, so `GlConfig` is interpreted as a type
+360 |     use glutin::context::{ContextAttributesBuilder, GlConfig};
+    |                           ^^^^^^^^^^^^^^^^^^^^^^^^
     |
-help: you can add the `dyn` keyword if you want a trait object
-    |
-368 |         let ctx = unsafe { display.create_context(&<dyn GlConfig>::default(), &attrs) }.expect("a headless GL context");
-    |                                                    ++++         +
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
 
-error[E0061]: this method takes 1 argument but 0 arguments were supplied
-   --> src/gl.rs:369:23
+warning: unused imports: `DisplayApiPreference` and `Display`
+   --> src/gl.rs:361:27
     |
-369 |         let ctx = ctx.make_current().expect("to take the context");
-    |                       ^^^^^^^^^^^^-- argument #1 of type `&glutin::surface::Surface<_>` is missing
+361 |     use glutin::display::{Display, DisplayApiPreference};
+    |                           ^^^^^^^  ^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `GetGlDisplay`
+   --> src/gl.rs:368:62
     |
+368 |         use glutin::display::{Display, DisplayApiPreference, GetGlDisplay};
+    |                                                              ^^^^^^^^^^^^
+
+error[E0599]: no variant, associated function, or constant named `Egl` found for enum `RawDisplayHandle` in the current scope
+   --> src/gl.rs:376:54
+    |
+376 |                 raw_window_handle::RawDisplayHandle::Egl(raw_window_handle::EglDisplayHandle::new()),
+    |                                                      ^^^ variant, associated function, or constant not found in `RawDisplayHandle`
+
+error[E0061]: this method takes 2 arguments but 1 argument was supplied
+   --> src/gl.rs:390:14
+    |
+390 |             .build(Some(PhysicalSize::new(8, 8)));
+    |              ^^^^^------------------------------- argument #2 of type `std::num::NonZero<u32>` is missing
+    |
+note: the `build` call is resolved to the method in `glutin::surface::SurfaceAttributesBuilder<glutin::surface::PbufferSurface>`, shadowing the methods of the same name on `glutin::surface::SurfaceAttributesBuilder<glutin::surface::WindowSurface>`
+   --> src/gl.rs:390:14
+    |
+390 |             .build(Some(PhysicalSize::new(8, 8)));
+    |              ^^^^^ refers to `glutin::surface::SurfaceAttributesBuilder::<glutin::surface::PbufferSurface>::build`
+note: expected `NonZero<u32>`, found `Option<PhysicalSize<{integer}>>`
+   --> src/gl.rs:390:20
+    |
+390 |             .build(Some(PhysicalSize::new(8, 8)));
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    = note: expected struct `std::num::NonZero<u32>`
+                 found enum `std::option::Option<PhysicalSize<{integer}>>`
 note: method defined here
-   --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/glutin-0.32.3/src/context.rs:65:8
+   --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/glutin-0.32.3/src/surface.rs:180:12
     |
- 43 | pub trait NotCurrentGlContext: Sealed {
+165 | impl SurfaceAttributesBuilder<PbufferSurface> {
 ...
- 65 |     fn make_current<T: SurfaceTypeTrait>(
-    |        ^^^^^^^^^^^^
+180 |     pub fn build(
+    |            ^^^^^
+help: you might have meant to call the other method; you can use the fully-qualified path to call it explicitly
+    |
+388 ~         let surface_attrs = SurfaceAttributesBuilder::build(SurfaceAttributesBuilder::<PbufferSurface>::new()
+389 ~             .with_largest_pbuffer(true), Some(PhysicalSize::new(8, 8)));
+    |
 help: provide the argument
     |
-369 |         let ctx = ctx.make_current(/* surface */).expect("to take the context");
-    |                                    +++++++++++++
+390 -             .build(Some(PhysicalSize::new(8, 8)));
+390 +             .build(/* NonZero<u32> */, /* NonZero<u32> */);
+    |
 
-error[E0599]: no method named `display` found for enum `glutin::context::PossiblyCurrentContext` in the current scope
-   --> src/gl.rs:371:17
+error[E0599]: no method named `create_surface` found for enum `glutin::display::Display` in the current scope
+   --> src/gl.rs:391:40
     |
-371 |             ctx.display().get_proc_address(name) as *const std::ffi::c_void
-    |                 ^^^^^^^ method not found in `glutin::context::PossiblyCurrentContext`
+391 |         let surface = unsafe { display.create_surface(&config, &surface_attrs) }.expect("a pbuffer to draw on");
+    |                                        ^^^^^^^^^^^^^^
     |
-   ::: /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/glutin-0.32.3/src/display.rs:146:8
+help: there is a method `create_pixmap_surface` with a similar name
     |
-146 |     fn display(&self) -> Self::Target;
-    |        ------- the method is available for `glutin::context::PossiblyCurrentContext` here
+391 |         let surface = unsafe { display.create_pixmap_surface(&config, &surface_attrs) }.expect("a pbuffer to draw on");
+    |                                               +++++++
+
+error[E0308]: mismatched types
+   --> src/gl.rs:394:38
     |
-    = help: items from traits can only be used if the trait is in scope
-help: trait `GetGlDisplay` which provides `display` is implemented but not in scope; perhaps you want to import it
+394 |             display.get_proc_address(name) as *const std::ffi::c_void
+    |                     ---------------- ^^^^ expected `&CStr`, found `&str`
+    |                     |
+    |                     arguments to this method are incorrect
     |
-359 +     use glutin::display::GetGlDisplay;
+    = note: expected reference `&CStr`
+               found reference `&str`
+note: method defined here
+   --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/glutin-0.32.3/src/display.rs:125:8
     |
+ 31 | pub trait GlDisplay: Sealed {
+...
+125 |     fn get_proc_address(&self, addr: &CStr) -> *const ffi::c_void;
+    |        ^^^^^^^^^^^^^^^^
+
+warning: unused import: `glutin::prelude`
+   --> src/gl.rs:362:9
+    |
+362 |     use glutin::prelude::*;
+    |         ^^^^^^^^^^^^^^^
 
 warning: variable does not need to be mutable
    --> src/linux.rs:511:13
@@ -299,87 +344,316 @@ warning: irrefutable `if let` pattern
     = help: consider replacing the `if let` with a `let`
     = note: `#[warn(irrefutable_let_patterns)]` on by default
 
-Some errors have detailed explanations: E0061, E0432, E0599, E0782.
+Some errors have detailed explanations: E0061, E0308, E0432, E0433, E0599.
 For more information about an error, try `rustc --explain E0061`.
-warning: `overgrove` (bin "overgrove" test) generated 3 warnings
-error: could not compile `overgrove` (bin "overgrove" test) due to 5 previous errors; 3 warnings emitted
+warning: `overgrove` (bin "overgrove" test) generated 7 warnings
+error: could not compile `overgrove` (bin "overgrove" test) due to 6 previous errors; 7 warnings emitted
 === glutin 0.32 signatures, as written ===
 --- /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/glutin-0.32.3/src/display.rs
-178:pub enum Display {
-196:impl Display {
-260:impl GlDisplay for Display {
-408:impl AsRawDisplay for Display {
-414:impl Sealed for Display {}
+52:    unsafe fn find_configs(
+53-        &self,
+54-        template: ConfigTemplate,
+55-    ) -> Result<Box<dyn Iterator<Item = Self::Config> + '_>>;
+56-
+--
+74:    unsafe fn create_context(
+75-        &self,
+76-        config: &Self::Config,
+77-        context_attributes: &ContextAttributes,
+78-    ) -> Result<Self::NotCurrentContext>;
+--
+125:    fn get_proc_address(&self, addr: &CStr) -> *const ffi::c_void;
+126-
+127-    /// Helper to obtain the information about the underlying display.
+128-    ///
+129-    /// This function is intended to be used for logging purposes to help with
+--
+210:    pub unsafe fn new(display: RawDisplayHandle, preference: DisplayApiPreference) -> Result<Self> {
+211-        match preference {
+212-            #[cfg(egl_backend)]
+213-            DisplayApiPreference::Egl => unsafe { Ok(Self::Egl(EglDisplay::new(display)?)) },
+214-            #[cfg(glx_backend)]
+--
+267:    unsafe fn find_configs(
+268-        &self,
+269-        template: ConfigTemplate,
+270-    ) -> Result<Box<dyn Iterator<Item = Self::Config> + '_>> {
+271-        match self {
+--
+291:    unsafe fn create_context(
+292-        &self,
+293-        config: &Self::Config,
+294-        context_attributes: &ContextAttributes,
+295-    ) -> Result<Self::NotCurrentContext> {
+--
+395:    fn get_proc_address(&self, addr: &CStr) -> *const ffi::c_void {
+396-        gl_api_dispatch!(self; Self(display) => display.get_proc_address(addr))
+397-    }
+398-
+399-    fn version_string(&self) -> String {
+--
 417:pub enum DisplayApiPreference {
-503:impl fmt::Debug for DisplayApiPreference {
-531:    pub struct DisplayFeatures: u32 {
-576:pub enum RawDisplay {
+418-    /// Use only EGL.
+419-    ///
+420-    /// The EGL is a cross platform recent OpenGL platform. That being said
+421-    /// it's usually lacking on Windows and not present at all on macOS
+--- /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/glutin-0.32.3/src/config.rs
+91:pub struct ConfigTemplateBuilder {
+92-    template: ConfigTemplate,
+93-}
+94-
+95-impl ConfigTemplateBuilder {
+--
+106:    pub fn with_alpha_size(mut self, alpha_size: u8) -> Self {
+107-        self.template.alpha_size = alpha_size;
+108-        self
+109-    }
+110-
+--
+115:    pub fn with_float_pixels(mut self, float_pixels: bool) -> Self {
+116-        self.template.float_pixels = float_pixels;
+117-        self
+118-    }
+119-
+--
+124:    pub fn with_stencil_size(mut self, stencil_size: u8) -> Self {
+125-        self.template.stencil_size = stencil_size;
+126-        self
+127-    }
+128-
+--
+133:    pub fn with_depth_size(mut self, depth_size: u8) -> Self {
+134-        self.template.depth_size = depth_size;
+135-        self
+136-    }
+137-
+--
+143:    pub fn with_multisampling(mut self, num_samples: u8) -> Self {
+144-        debug_assert!(num_samples.is_power_of_two());
+145-        self.template.num_samples = Some(num_samples);
+146-        self
+147-    }
+--
+153:    pub fn with_surface_type(mut self, config_surface_types: ConfigSurfaceTypes) -> Self {
+154-        self.template.config_surface_types = config_surface_types;
+155-        self
+156-    }
+157-
+--
+162:    pub fn with_buffer_type(mut self, color_buffer_type: ColorBufferType) -> Self {
+163-        self.template.color_buffer_type = color_buffer_type;
+164-        self
+165-    }
+166-
+--
+179:    pub fn with_api(mut self, api: Api) -> Self {
+180-        self.template.api = Some(api);
+181-        self
+182-    }
+183-
+--
+188:    pub fn with_stereoscopy(mut self, stereoscopy: Option<bool>) -> Self {
+189-        self.template.stereoscopy = stereoscopy;
+190-        self
+191-    }
+192-
+--
+197:    pub fn with_single_buffering(mut self, single_buffering: bool) -> Self {
+198-        self.template.single_buffering = single_buffering;
+199-        self
+200-    }
+201-
+--
+211:    pub fn with_transparency(mut self, transparency: bool) -> Self {
+212-        self.template.transparency = transparency;
+213-        self
+214-    }
+215-
+--
+218:    pub fn with_pbuffer_sizes(mut self, width: NonZeroU32, height: NonZeroU32) -> Self {
+219-        self.template.max_pbuffer_width = Some(width.into());
+220-        self.template.max_pbuffer_height = Some(height.into());
+221-        self
+222-    }
+--
+256:    pub fn with_swap_interval(
+257-        mut self,
+258-        min_swap_interval: Option<u16>,
+259-        max_swap_interval: Option<u16>,
+260-    ) -> Self {
+--
+268:    pub fn build(self) -> ConfigTemplate {
+269-        self.template
+270-    }
+271-}
+272-
 --- /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/glutin-0.32.3/src/context.rs
-136:pub struct ContextAttributesBuilder {
-140:impl ContextAttributesBuilder {
-142:    pub fn new() -> Self {
+65:    fn make_current<T: SurfaceTypeTrait>(
+66-        self,
+67-        surface: &Self::Surface<T>,
+68-    ) -> Result<Self::PossiblyCurrentContext>;
+69-
+--
+76:    fn make_current_draw_read<T: SurfaceTypeTrait>(
+77-        self,
+78-        surface_draw: &Self::Surface<T>,
+79-        surface_read: &Self::Surface<T>,
+80-    ) -> Result<Self::PossiblyCurrentContext>;
+--
+113:    fn make_current<T: SurfaceTypeTrait>(&self, surface: &Self::Surface<T>) -> Result<()>;
+114-
+115-    /// The same as [`Self::make_current`] but provides a way to set read and
+116-    /// draw surfaces explicitly.
+117-    ///
+--
+121:    fn make_current_draw_read<T: SurfaceTypeTrait>(
+122-        &self,
+123-        surface_draw: &Self::Surface<T>,
+124-        surface_read: &Self::Surface<T>,
+125-    ) -> Result<()>;
+--
 152:    pub fn with_debug(mut self, debug: bool) -> Self {
+153-        self.attributes.debug = debug;
+154-        self
+155-    }
+156-
+--
 167:    pub fn with_sharing(mut self, context: &impl AsRawContext) -> Self {
+168-        self.attributes.shared_context = Some(context.raw_context());
+169-        self
+170-    }
+171-
+--
 178:    pub fn with_robustness(mut self, robustness: Robustness) -> Self {
+179-        self.attributes.robustness = robustness;
+180-        self
+181-    }
+182-
+--
 187:    pub fn with_release_behavior(mut self, release_behavior: ReleaseBehavior) -> Self {
+188-        self.attributes.release_behavior = release_behavior;
+189-        self
+190-    }
+191-
+--
 199:    pub fn with_profile(mut self, profile: GlProfile) -> Self {
+200-        self.attributes.profile = Some(profile);
+201-        self
+202-    }
+203-
+--
 207:    pub fn with_context_api(mut self, api: ContextApi) -> Self {
+208-        self.attributes.api = Some(api);
+209-        self
+210-    }
+211-
+--
 225:    pub fn with_priority(mut self, priority: Priority) -> Self {
+226-        self.attributes.priority = Some(priority);
+227-        self
+228-    }
+229-
+--
 238:    pub fn build(mut self, raw_window_handle: Option<RawWindowHandle>) -> ContextAttributes {
-246:pub struct ContextAttributes {
-268:pub enum Robustness {
-296:pub enum GlProfile {
-309:pub enum ContextApi {
-326:impl ContextApi {
-336:impl Default for ContextApi {
-344:pub struct Version {
-351:impl Version {
-360:pub enum ReleaseBehavior {
-391:pub enum NotCurrentContext {
-409:impl NotCurrentGlContext for NotCurrentContext {
-469:impl GlContext for NotCurrentContext {
-479:impl GetGlConfig for NotCurrentContext {
-487:impl GetGlDisplay for NotCurrentContext {
-495:impl AsRawContext for NotCurrentContext {
-501:impl Sealed for NotCurrentContext {}
-520:pub enum PossiblyCurrentContext {
-538:impl PossiblyCurrentGlContext for PossiblyCurrentContext {
-597:impl GlContext for PossiblyCurrentContext {
-607:impl GetGlConfig for PossiblyCurrentContext {
-615:impl GetGlDisplay for PossiblyCurrentContext {
-623:impl AsRawContext for PossiblyCurrentContext {
-629:impl Sealed for PossiblyCurrentContext {}
-633:pub enum RawContext {
-653:pub enum Priority {
+239-        self.attributes.raw_window_handle = raw_window_handle;
+240-        self.attributes
+241-    }
+242-}
+--
+417:    fn make_current<T: SurfaceTypeTrait>(
+418-        self,
+419-        surface: &Self::Surface<T>,
+420-    ) -> Result<Self::PossiblyCurrentContext> {
+421-        match (self, surface) {
+--
+442:    fn make_current_draw_read<T: SurfaceTypeTrait>(
+443-        self,
+444-        surface_draw: &Self::Surface<T>,
+445-        surface_read: &Self::Surface<T>,
+446-    ) -> Result<Self::PossiblyCurrentContext> {
+--
+556:    fn make_current<T: SurfaceTypeTrait>(&self, surface: &Self::Surface<T>) -> Result<()> {
+557-        match (self, surface) {
+558-            #[cfg(egl_backend)]
+559-            (Self::Egl(context), Surface::Egl(surface)) => context.make_current(surface),
+560-            #[cfg(glx_backend)]
+--
+570:    fn make_current_draw_read<T: SurfaceTypeTrait>(
+571-        &self,
+572-        surface_draw: &Self::Surface<T>,
+573-        surface_read: &Self::Surface<T>,
+574-    ) -> Result<()> {
 --- /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/glutin-0.32.3/src/surface.rs
-112:pub struct SurfaceAttributesBuilder<T: SurfaceTypeTrait + Default> {
-118:    pub fn new() -> Self {
 129:    pub fn with_srgb(mut self, srgb: Option<bool>) -> Self {
-135:impl SurfaceAttributesBuilder<WindowSurface> {
+130-        self.attributes.srgb = srgb;
+131-        self
+132-    }
+133-}
+--
 146:    pub fn with_single_buffer(mut self, single_buffer: bool) -> Self {
+147-        self.attributes.single_buffer = single_buffer;
+148-        self
+149-    }
+150-
+--
 152:    pub fn build(
-165:impl SurfaceAttributesBuilder<PbufferSurface> {
+153-        mut self,
+154-        raw_window_handle: RawWindowHandle,
+155-        width: NonZeroU32,
+156-        height: NonZeroU32,
+--
 167:    pub fn with_largest_pbuffer(mut self, largest_pbuffer: bool) -> Self {
+168-        self.attributes.largest_pbuffer = largest_pbuffer;
+169-        self
+170-    }
+171-
+--
 174:    pub fn with_single_buffer(mut self, single_buffer: bool) -> Self {
+175-        self.attributes.single_buffer = single_buffer;
+176-        self
+177-    }
+178-
+--
 180:    pub fn build(
-191:impl SurfaceAttributesBuilder<PixmapSurface> {
+181-        mut self,
+182-        width: NonZeroU32,
+183-        height: NonZeroU32,
+184-    ) -> SurfaceAttributes<PbufferSurface> {
+--
 193:    pub fn build(mut self, native_pixmap: NativePixmap) -> SurfaceAttributes<PixmapSurface> {
-201:pub struct SurfaceAttributes<T: SurfaceTypeTrait> {
-214:pub struct WindowSurface;
-216:impl SurfaceTypeTrait for WindowSurface {
-222:impl ResizeableSurface for WindowSurface {}
-224:impl Sealed for WindowSurface {}
-228:pub struct PbufferSurface;
-230:impl SurfaceTypeTrait for PbufferSurface {
-236:impl Sealed for PbufferSurface {}
-240:pub struct PixmapSurface;
-242:impl SurfaceTypeTrait for PixmapSurface {
-248:impl Sealed for PixmapSurface {}
-252:pub enum SurfaceType {
-278:pub enum Surface<T: SurfaceTypeTrait> {
-488:pub enum SwapInterval {
-500:pub enum NativePixmap {
-513:pub enum RawSurface {
-536:pub struct Rect {
-547:impl Rect {
-549:    pub fn new(x: i32, y: i32, width: i32, height: i32) -> Self {
+194-        self.attributes.native_pixmap = Some(native_pixmap);
+195-        self.attributes
+196-    }
+197-}
+=== DisplayApiPreference variants ===
+417:pub enum DisplayApiPreference {
+418-    /// Use only EGL.
+419-    ///
+420-    /// The EGL is a cross platform recent OpenGL platform. That being said
+421-    /// it's usually lacking on Windows and not present at all on macOS
+422-    /// natively.
+423-    ///
+424-    /// Be also aware that some features may not be present with it, like window
+425-    /// transparency on X11 with mesa.
+426-    ///
+427-    /// But despite this issues it should be preferred on at least Linux over
+428-    /// GLX, given that GLX is phasing away.
+429-    ///
+430-    /// # Platform-specific
+431-    ///
+432-    /// **Windows:** ANGLE can be used if `libEGL.dll` and `libGLESv2.dll` are
+433-    ///              in the library search path.
+434-    #[cfg(egl_backend)]
+435-    Egl,
+436-
+437-    /// Use only GLX.
+438-    ///
+439-    /// The native GLX platform, it's not very optimal since it's usually tied
+440-    /// to Xlib. It's know to work fine, but be aware that you must register
+441-    /// glutin with your X11  error handling callback, since it's a
+442-    /// per-process global state.
+443-    ///
+444-    /// The hook to register glutin error handler in the X11 error handling
+445-    /// function.
+446-    #[cfg(glx_backend)]
+447-    Glx(XlibErrorHookRegistrar),
