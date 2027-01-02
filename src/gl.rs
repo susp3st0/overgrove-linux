@@ -63,35 +63,38 @@ layout(location = 2) in uvec4 t;
 
 /// `vsMain`: blocks, water, clouds, cards and the room, one vertex path.
 const VS_MAIN_BODY: &str = r#"
-out V { vec4 pos; centroid vec2 uv; vec3 w; vec3 n; vec2 l; flat uint layer; } v;
+out vec4 pos;
+out centroid vec2 uv;
+out vec3 w;
+out vec3 n;
+out vec2 l;
+out flat uint layer;
 void main() {
-    V o;
-    vec3 pos = vec3(p.xyz) / 256.0;
-    if (ring.z > 0.5) pos = place(pos, vec3(c.xyz) * 0.5);
-    vec4 w = vec4(pos, 1.0) * world;
-    o.pos = w * vp;
-    o.w = w.xyz;
-    o.n = normalize(NORMALS[c.w] * mat3(world));
-    o.uv = vec2(t.xy) * uvs.xy;
-    o.l = vec2(t.zw) / 255.0;
-    o.layer = uint(p.w);
-    v = o;
-    gl_Position = o.pos;
+    vec3 v = vec3(p.xyz) / 256.0;
+    if (ring.z > 0.5) v = place(v, vec3(c.xyz) * 0.5);
+    vec4 at = vec4(v, 1.0) * world;
+    pos = at * vp;
+    w = at.xyz;
+    n = normalize(NORMALS[c.w] * mat3(world));
+    uv = vec2(t.xy) * uvs.xy;
+    l = vec2(t.zw) / 255.0;
+    layer = uint(p.w);
+    gl_Position = pos;
 }
 "#;
 
 /// `vsShadow`: the sun's own view of the same blocks.
 const VS_SHADOW_BODY: &str = r#"
-out S { vec4 pos; vec2 uv; flat uint layer; } s;
+out vec4 pos;
+out vec2 uv;
+out flat uint layer;
 void main() {
-    S o;
-    vec3 pos = vec3(p.xyz) / 256.0;
-    if (ring.z > 0.5) pos = place(pos, vec3(c.xyz) * 0.5);
-    o.pos = (vec4(pos, 1.0) * world) * sunVp;
-    o.uv = vec2(t.xy) * uvs.xy;
-    o.layer = uint(p.w);
-    s = o;
-    gl_Position = o.pos;
+    vec3 v = vec3(p.xyz) / 256.0;
+    if (ring.z > 0.5) v = place(v, vec3(c.xyz) * 0.5);
+    pos = (vec4(v, 1.0) * world) * sunVp;
+    uv = vec2(t.xy) * uvs.xy;
+    layer = uint(p.w);
+    gl_Position = pos;
 }
 "#;
 
@@ -99,8 +102,9 @@ void main() {
 const PS_SHADOW_FULL: &str = r#"
 #version 330 core
 uniform sampler2DArray tiles;
-in S { vec4 pos; vec2 uv; flat uint layer; } i;
-void main() { if (texture(tiles, vec3(i.uv, float(i.layer))).a < 0.5) discard; }
+in vec2 uv;
+in flat uint layer;
+void main() { if (texture(tiles, vec3(uv, float(layer))).a < 0.5) discard; }
 "#;
 
 const SAMPLERS: &str = r#"
@@ -111,7 +115,11 @@ uniform sampler2DShadow shadowMap; // 2
 
 /// The block-facing interface the fragment stages receive.
 const FRAG_PROLOGUE: &str = r#"
-in V { vec4 pos; centroid vec2 uv; vec3 w; vec3 n; vec2 l; flat uint layer; } i;
+in centroid vec2 uv;
+in vec3 w;
+in vec3 n;
+in vec2 l;
+in flat uint layer;
 out vec4 colour;
 "#;
 
@@ -158,30 +166,30 @@ vec4 strip(vec2 uv, float speed, float frames) {
 "#;
 
 const PS_BLOCK_BODY: &str = r#"
-vec4 t = texture(tiles, vec3(i.uv, float(i.layer)));
+vec4 t = texture(tiles, vec3(uv, float(layer)));
 float a = cut(t.a);
 if (a < 0.02) discard;
-colour = encode(lit(linearise(mix(CLAY, t.rgb, textured(i.w, i.n))), i.w, i.n, i.l.x), a);
+colour = encode(lit(linearise(mix(CLAY, t.rgb, textured(w, n))), w, n, l.x), a);
 "#;
 
 const PS_SKIN_BODY: &str = r#"
-vec4 t = texture(tex, i.uv);
+vec4 t = texture(tex, uv);
 if (t.a < 0.4) discard;
-colour = encode(lit(linearise(t.rgb), i.w, i.n, 1.0), 1.0);
+colour = encode(lit(linearise(t.rgb), w, n, 1.0), 1.0);
 "#;
 
 const PS_WATER_BODY: &str = r#"
-vec4 t = mix(vec4(0.62, 0.70, 0.76, 0.8), strip(i.uv, uvs.z, 32.0) * vec4(tint.rgb, 1.0), textured(i.w, i.n));
-vec3 v = normalize(cam.xyz - i.w);
-float glint = pow(clamp(dot(i.n, normalize(v + sunDir.xyz)), 0.0, 1.0), 60.0) * 0.35;
-vec3 c = lit(linearise(t.rgb) * 1.5, i.w, i.n, 1.0) + sunCol.rgb * glint;
-colour = encode(c, i.l.y * tint.a);
+vec4 t = mix(vec4(0.62, 0.70, 0.76, 0.8), strip(uv, uvs.z, 32.0) * vec4(tint.rgb, 1.0), textured(w, n));
+vec3 v = normalize(cam.xyz - w);
+float glint = pow(clamp(dot(n, normalize(v + sunDir.xyz)), 0.0, 1.0), 60.0) * 0.35;
+vec3 c = lit(linearise(t.rgb) * 1.5, w, n, 1.0) + sunCol.rgb * glint;
+colour = encode(c, l.y * tint.a);
 "#;
 
 const PS_PORTAL_BODY: &str = r#"
 // The flame front climbs from the bottom edge with a ragged top.
-vec2 cell = vec2(i.uv.x, 1.0 - i.uv.y) * vec2(2.0, 3.0);
-float h = 1.0 - i.uv.y, burn = uvs.w, ragged = fract(sin(floor(cell.x * 16.0) * 91.7) * 437.5) * 0.18;
+vec2 cell = vec2(uv.x, 1.0 - uv.y) * vec2(2.0, 3.0);
+float h = 1.0 - uv.y, burn = uvs.w, ragged = fract(sin(floor(cell.x * 16.0) * 91.7) * 437.5) * 0.18;
 if (burn * 1.25 - ragged - h < 0.0) discard;
 vec4 t = strip(fract(cell), 20.0, 32.0);
 float edge = smoothstep(0.12, 0.0, burn * 1.25 - ragged - h) * step(burn, 0.985);
@@ -189,11 +197,11 @@ colour = vec4(clamp(t.rgb * (1.05 + ring.w * 0.15) + vec3(0.7, 0.35, 1.0) * edge
 "#;
 
 const PS_CLOUD_BODY: &str = r#"
-colour = encode(tint.rgb * (0.80 + 0.20 * clamp(i.n.y, 0.0, 1.0) + 0.06 * i.n.x), tint.a);
+colour = encode(tint.rgb * (0.80 + 0.20 * clamp(n.y, 0.0, 1.0) + 0.06 * n.x), tint.a);
 "#;
 
 const PS_CARD_BODY: &str = r#"
-colour = texture(tex, i.uv) * tint;
+colour = texture(tex, uv) * tint;
 "#;
 
 /// `vsSky` and `psSky`: the whole dome, from one triangle that fills the screen.
