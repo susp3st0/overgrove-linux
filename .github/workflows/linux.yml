@@ -18,8 +18,8 @@ jobs:
       - uses: actions/checkout@v4
       - run: rustup toolchain install stable --profile minimal
       - name: Note the crates' real shapes, so the port reads them right
+        if: always()
         run: |
-          cargo fetch >/dev/null 2>&1 || true
           {
             for f in ~/.cargo/registry/src/*/fontdue-*/src/font.rs ~/.cargo/registry/src/*/softbuffer-*/src/lib.rs; do
               echo "=== $f ==="
@@ -27,7 +27,7 @@ jobs:
             done
             for f in ~/.cargo/registry/src/*/winit-*/src/keyboard.rs ~/.cargo/registry/src/*/winit-*/src/event.rs; do
               echo "=== $f ==="
-              grep -n "pub struct Modifiers\|pub struct ModifiersState\|pub struct KeyEvent\|pub modifiers\|pub logical_key\|pub enum Key\|pub enum NamedKey" "$f" 2>/dev/null | head -40
+              grep -n "pub struct Modifiers\|pub struct ModifiersState\|pub struct KeyEvent\|pub modifiers\|pub logical_key\|pub enum Key\|pub enum NamedKey\|pub fn shift\|pub fn control" "$f" 2>/dev/null | head -40
             done
             grep -B1 -A2 'name = "winit"' Cargo.lock; grep -B1 -A2 'name = "softbuffer"' Cargo.lock; grep -B1 -A2 'name = "fontdue"' Cargo.lock
           } > api-notes.md
@@ -35,7 +35,7 @@ jobs:
           git config user.email "ci@overgrove.local"
           git add api-notes.md
           git commit -m "The crates' real shapes, as resolved on the runner" || true
-          git push origin HEAD:$(git rev-parse --abbrev-ref HEAD) || true
+          git push origin "HEAD:${GITHUB_HEAD_REF:-$(git rev-parse --abbrev-ref HEAD)}" || true
       # openssl is wanted by the downloads (native-tls); ubuntu has it already.
       - run: |
           set -o pipefail

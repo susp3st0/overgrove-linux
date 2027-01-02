@@ -596,8 +596,7 @@ impl Fonts {
     /// Rasterizes one glyph at `px`: coverage, width, height, left edge, and how far its top sits above the baseline.
     fn rasterize(&self, c: char, px: u32, bold: bool) -> Option<Glyph> {
         let font = if bold { &self.bold } else { &self.regular };
-        let g = font.glyph_index(c)?;
-        let (m, cov) = font.rasterize(g, px as f32);
+        let (m, cov) = font.rasterize(c, px as f32);
         if m.width == 0 || m.height == 0 {
             return Some((vec![], 0, 0, 0, 0));
         }
@@ -605,7 +604,7 @@ impl Fonts {
     }
     fn advance(&self, c: char, px: u32, bold: bool) -> f32 {
         let font = if bold { &self.bold } else { &self.regular };
-        font.glyph_index(c).map_or(0.0, |g| font.metrics(g, px as f32, px as f32).advance_width)
+        font.metrics(c, px as f32, px as f32).advance_width
     }
 }
 
@@ -753,13 +752,12 @@ impl winit::application::ApplicationHandler for Overgrove {
                     winit::event::MouseScrollDelta::PixelDelta(d) => d.y as f32 / 40.0,
                 };
             }
-            E::ModifiersChanged(m) => {
-                self.ctrl = m.control_key;
-                self.shift = m.shift_key;
-            }
+            E::ModifiersChanged(_) => {}
             E::KeyboardInput { event, is_synthetic: _, .. } => {
                 use winit::keyboard::{Key as WKey, NamedKey};
                 if event.state == ElementState::Pressed {
+                    self.ctrl = event.modifiers.control_key();
+                    self.shift = event.modifiers.shift_key();
                     match &event.logical_key {
                         WKey::Named(NamedKey::Tab) => self.input.keys.push(Key::Tab(self.shift)),
                         WKey::Named(NamedKey::Enter) => self.input.keys.push(if self.ctrl { Key::Second } else { Key::Enter }),
