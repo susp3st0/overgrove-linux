@@ -5,7 +5,7 @@
 //! over, the way Windows' own WARP renderer does when the driver is missing. Whatever
 //! engine draws, the pages above it are one code; this module is where their pixels come
 //! from until the OpenGL engine arrives.
-use std::{collections::HashMap, sync::Arc, time::Instant};
+use std::{collections::HashMap, num::NonZeroU32, sync::Arc, time::Instant};
 
 /* ---------- input, shaped like Windows' Input so the pages read both the same way ---------- */
 
@@ -666,6 +666,8 @@ pub fn shot(engine: &Engine, (w, h): (u32, u32), path: &str) {
 
 struct Overgrove {
     window: Option<Arc<winit::window::Window>>,
+    present: Option<softbuffer::Surface<Arc<winit::window::Window>, Arc<winit::window::Window>>>,
+    blit: (u32, u32),
     paint: Option<Paint>,
     input: Input,
     script: Script,
@@ -694,6 +696,12 @@ impl winit::application::ApplicationHandler for Overgrove {
         self.paint = Some(paint);
         self.size = [w as f32 / window.scale_factor() as f32, h as f32 / window.scale_factor() as f32];
         self.window = Some(window.clone());
+        // The window's own picture frame, which the engine's pixmap is copied into each frame.
+        let context = softbuffer::Context::new(window.clone()).expect("the window's display opened");
+        let mut surface = softbuffer::Surface::new(&context, window.clone()).expect("the window's picture attached");
+        surface.resize(NonZeroU32::new(w.max(1)).unwrap(), NonZeroU32::new(h.max(1)).unwrap()).expect("the window's picture sized");
+        self.present = Some(surface);
+        self.blit = (w.max(1), h.max(1));
         window.request_redraw();
     }
     fn window_event(&mut self, el: &winit::event_loop::ActiveEventLoop, id: winit::window::WindowId, event: winit::event::WindowEvent) {
@@ -707,6 +715,10 @@ impl winit::application::ApplicationHandler for Overgrove {
             E::Resized(sz) => {
                 if let Some(p) = &mut self.paint {
                     p.engine().resize(sz.width.max(1), sz.height.max(1));
+                }
+                if let Some(sf) = &mut self.present {
+                    let _ = sf.resize(NonZeroU32::new(sz.width.max(1)).unwrap(), NonZeroU32::new(sz.height.max(1)).unwrap());
+                    self.blit = (sz.width.max(1), sz.height.max(1));
                 }
                 self.size = [sz.width.max(1) as f32 / s, sz.height.max(1) as f32 / s];
                 self.input.resized = true;
@@ -798,8 +810,7 @@ impl Overgrove {
         let Some(p) = &mut self.paint else { return };
         let [w, h] = self.size;
         let s = p.scale;
-        p.engine().resize((w * s) as u32, (h * s) as u32);
-        p.engine().resize(w.max(1.0) as u32, h.max(1.0) as u32);
+        p.engine().resize((w * s).max(1.0) as u32, (h * s).max(1.0) as u32);
         let (pw, ph) = p.engine().size();
         // The day sky, the backdrop the island hangs in, and one panel saying where things stand.
         let top = [0.46, 0.67, 0.98];
@@ -830,24 +841,42 @@ impl Overgrove {
         p.text("overgrove-linux", a.x + 32.0, y + 14.0, a.w - 64.0, 13.0, false, [0.55, 0.58, 0.65, 1.0]);
         let _ = (self.mouse, self.press_at, self.drew);
         self.script.step(p);
+        // The engine's picture goes on the window: one number a texel, red first, as the window wants.
+        if self.blit != (pw, ph) {
+            if let Some(sf) = &mut self.present {
+                let _ = sf.resize(NonZeroU32::new(pw.max(1)).unwrap(), NonZeroU32::new(ph.max(1)).unwrap());
+            }
+            self.blit = (pw, ph);
+        }
+        if let Some(sf) = self.present.as_mut() {
+            if let Ok(mut buf) = sf.buffer_mut() {
+                if let Engine::Software { px, .. } = p.engine() {
+                    for (at, q) in px.chunks_exact(4).enumerate() {
+                        if at < buf.len() {
+                            buf[at] = ((q[0] as u32) << 16) | ((q[1] as u32) << 8) | q[2] as u32;
+                        }
+                    }
+                }
+                let _ = buf.present();
+            }
+        }
         if let Some(wnd) = &self.window {
             let _ = wnd.request_redraw();
         }
         self.drew = true;
-        let _ = s;
-        let _ = (w, h);
     }
 }
 
-// The picture reaches the screen by the window system's own present, which is the one
-// small piece still to land; the engine's pixmap is already complete, which is what the
-// script's screenshots read.
+// The picture the engine draws is the picture the window shows; the island's own GL
+// renderer will take over this blit when it lands.
 
 /// The loop that runs until Overgrove is done.
 pub fn run() -> Result<(), String> {
     let event_loop = winit::event_loop::EventLoop::builder().build().map_err(|e| format!("no window could be opened: {e}"))?;
     let mut me = Overgrove {
         window: None,
+        present: None,
+        blit: (0, 0),
         paint: None,
         input: Input::default(),
         script: Script::load(),
